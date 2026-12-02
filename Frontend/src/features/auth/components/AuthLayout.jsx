@@ -8,7 +8,7 @@ const AuthLayout = ({
   children,
 }) => {
   return (
-    <main className="relative w-screen min-h-screen lg:h-screen lg:overflow-hidden bg-[#09090b] text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+    <main className="relative w-full min-h-screen bg-[#09090b] text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
       {/* Full-Viewport Centered Editorial Background Image */}
       <div
         className="absolute inset-0 bg-cover bg-no-repeat"
@@ -32,9 +32,9 @@ const AuthLayout = ({
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full min-h-screen lg:h-full grid grid-cols-1 lg:grid-cols-12">
+      <div className="relative z-10 w-full min-h-screen grid grid-cols-1 lg:grid-cols-12">
         {/* LEFT SIDE: MINIMAL EDITORIAL COPY */}
-        <section className="lg:col-span-6 flex flex-col justify-between p-7 sm:p-10 lg:p-14 min-h-[220px] lg:h-full">
+        <section className="lg:col-span-6 flex flex-col justify-between p-7 sm:p-10 lg:p-14 min-h-[220px]">
           {/* Brand Wordmark */}
           <div className="flex items-center gap-3">
             <span className="font-headline text-base uppercase tracking-[0.28em] text-white font-semibold">
@@ -64,9 +64,10 @@ const AuthLayout = ({
         </section>
 
         {/* RIGHT SIDE: UNBOXED LUXURY FORM */}
-        <section className="lg:col-span-6 p-6 sm:p-10 lg:px-14 lg:py-8 flex flex-col justify-center lg:h-full">
-          <div className="w-full max-w-[380px] mx-auto space-y-6">
+        <section className="lg:col-span-6 p-6 sm:p-10 lg:px-14 lg:py-8 flex flex-col justify-center">
+          <div className="w-full max-w-[360px] mx-auto space-y-5">
             {children}
+            
           </div>
         </section>
       </div>

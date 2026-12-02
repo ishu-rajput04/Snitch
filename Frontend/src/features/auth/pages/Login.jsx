@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import AuthLayout from '../components/AuthLayout';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 import { useAuth } from '../hooks/useAuth';
 
 const Login = () => {
@@ -13,7 +14,12 @@ const Login = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState(
+    new URLSearchParams(window.location.search).get('error') ===
+      'google_auth_failed'
+      ? 'Google sign-in failed. Please try again.'
+      : '',
+  );
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -154,6 +160,13 @@ const Login = () => {
           </span>
         </button>
       </form>
+
+      <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-white/40">
+        <span className="h-px flex-1 bg-white/15" />
+        <span>Or continue with</span>
+        <span className="h-px flex-1 bg-white/15" />
+      </div>
+      <GoogleSignInButton />
 
       <p className="text-center text-xs text-white/55 pt-1">
         New to Snitch?{' '}

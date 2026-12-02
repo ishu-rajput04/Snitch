@@ -13,8 +13,13 @@ const userSchema = new mongoose.Schema({
     },
     contact: {
         type: String,
-        unique: [true, "phone no. should be unique."],
-        required: true
+        unique: true,
+        sparse: true,
+    },
+    googleId: {
+        type: String,
+        unique: true,
+        sparse: true,
     },
     role: {
         type: String,
@@ -23,10 +28,11 @@ const userSchema = new mongoose.Schema({
     },
     password: {
         type: String,
-        required: true
+        required: false
     }
 }, {
-    timestamps: true
+    timestamps: true,
+    autoIndex: false
 })
 
 

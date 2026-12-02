@@ -100,10 +100,15 @@ npm run dev
 Create a `.env` file inside the backend directory.
 
 ```env
-PORT=5000
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
+GOOGLE_CLIENT_ID=your_google_oauth_client_id
+GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret
+GOOGLE_CALLBACK_URL=http://localhost:3000/api/auth/google/callback
+FRONTEND_URL=http://localhost:5173
 ```
+
+Configure the Google OAuth client with the callback URL above as an authorized redirect URI.
 
 ## 🌐 Application URLs
 

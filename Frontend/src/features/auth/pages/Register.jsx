@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import AuthLayout from '../components/AuthLayout';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 import { useAuth } from '../hooks/useAuth';
 
 const Register = () => {
@@ -85,9 +86,6 @@ const Register = () => {
         <h2 className="font-headline text-2xl font-semibold tracking-tight text-white">
           Create Account
         </h2>
-        <p className="text-[13px] text-white/60">
-          Enter your details to join Snitch.
-        </p>
       </div>
 
       {errorMsg && (
@@ -100,7 +98,7 @@ const Register = () => {
         </div>
       )}
 
-      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+      <form className="space-y-3" onSubmit={handleSubmit} noValidate>
         {/* Full Name */}
         <div className="space-y-1">
           <label
@@ -121,7 +119,7 @@ const Register = () => {
               value={formData.fullname}
               onChange={handleChange}
               placeholder="Julian Vance"
-              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-2 py-2 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
+              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-2 py-1.5 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
             />
           </div>
         </div>
@@ -146,7 +144,7 @@ const Register = () => {
               value={formData.email}
               onChange={handleChange}
               placeholder="you@example.com"
-              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-2 py-2 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
+              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-2 py-1.5 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
             />
           </div>
         </div>
@@ -178,7 +176,7 @@ const Register = () => {
               value={formData.contact}
               onChange={handleChange}
               placeholder="9876543210"
-              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-2 py-2 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
+              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-2 py-1.5 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
             />
           </div>
         </div>
@@ -204,7 +202,7 @@ const Register = () => {
               value={formData.password}
               onChange={handleChange}
               placeholder="Minimum 6 characters"
-              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-8 py-2 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
+              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-8 py-1.5 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
             />
             <button
               type="button"
@@ -222,7 +220,7 @@ const Register = () => {
         {/* Unboxed isSeller Flag Row */}
         <div
           onClick={toggleSeller}
-          className={`py-3 border-b transition-colors cursor-pointer select-none flex items-center justify-between gap-3 ${
+          className={`py-2.5 border-b transition-colors cursor-pointer select-none flex items-center justify-between gap-3 ${
             formData.isSeller
               ? 'border-[#eab308]'
               : 'border-white/15 hover:border-white/35'
@@ -273,12 +271,12 @@ const Register = () => {
             />
           </button>
         </div>
-
+             
         {/* Submit Button */}
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3 mt-2 bg-gradient-to-r from-[#d4a017] via-[#eab308] to-[#facc15] hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed text-[#09090b] font-headline text-xs font-bold tracking-[0.2em] uppercase rounded-full shadow-[0_6px_28px_rgba(234,179,8,0.3)] transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-2.5 mt-2 bg-gradient-to-r from-[#d4a017] via-[#eab308] to-[#facc15] hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed text-[#09090b] font-headline text-xs font-bold tracking-[0.2em] uppercase rounded-full shadow-[0_6px_28px_rgba(234,179,8,0.3)] transition-all flex items-center justify-center gap-2 cursor-pointer"
         >
           <span>
             {isSubmitting
@@ -292,7 +290,12 @@ const Register = () => {
           </span>
         </button>
       </form>
-
+      <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-white/40">
+        <span className="h-px flex-1 bg-white/15" />
+        <span>Or continue with</span>
+        <span className="h-px flex-1 bg-white/15" />
+      </div>
+      <GoogleSignInButton />
       <p className="text-center text-xs text-white/55 pt-1">
         Already have an account?{' '}
         <Link

@@ -2,13 +2,17 @@ import userModel from "../models/auth.model.js"
 import jwt from "jsonwebtoken"
 import { CONFIG } from "../config/config.js"
 
-async function sendTokenResponse(user, res, message) {
+async function sendTokenResponse(user, res, message, redirectUrl) {
     const token = jwt.sign({
         id: user._id,
     }, CONFIG.JWT_SECRET, {
         expiresIn: "7d"
     })
     res.cookie("token", token)
+
+    if (redirectUrl) {
+        return res.redirect(redirectUrl)
+    }
 
     res.status(201).json({
         message,
@@ -71,6 +75,13 @@ export async function loginController(req, res) {
             })
         }
 
+        if (!isUser.password) {
+            return res.status(400).json({
+                success: false,
+                message: "This account uses Google sign-in."
+            })
+        }
+
         // check password
         const isPswdMatch = await isUser.comparePswd(password)
 
@@ -89,4 +100,9 @@ export async function loginController(req, res) {
             message: "server error"
         })
     }
+}
+
+
+export async function googleCallback(req, res){
+    await sendTokenResponse(req.user, res, "user login successfully.", CONFIG.FRONTEND_URL)
 }
