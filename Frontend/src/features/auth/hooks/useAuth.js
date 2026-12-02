@@ -1,12 +1,32 @@
-import { setErrors, setLoading, setUser } from "../state/auth.slice";
-import { register } from "../service/auth.api";
-import { useDispatch } from "react-redux"
+import { setUser } from '../state/auth.slice';
+import { login, register } from '../service/auth.api';
+import { useDispatch } from 'react-redux';
 
 export const useAuth = () => {
-    const dispatch = useDispatch()
-    async function handleRegister({ fullname, email, contact, password, isSeller = false }) {
-        const data = await register({ fullname, email, contact, password, isSeller })
-        dispatch(setUser(data.user))
-    }
-    return { handleRegister }
-}
+  const dispatch = useDispatch();
+
+  async function handleRegister({
+    fullname,
+    email,
+    contact,
+    password,
+    isSeller = false,
+  }) {
+    const data = await register({
+      fullname,
+      email,
+      contact,
+      password,
+      isSeller,
+    });
+    console.log(data)
+    dispatch(setUser(data.user));
+  }
+
+  async function handleLogin({ email, password }) {
+    const data = await login({ email, password });
+    dispatch(setUser(data.user));
+  }
+
+  return { handleRegister, handleLogin };
+};

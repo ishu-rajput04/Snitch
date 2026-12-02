@@ -1,1 +1,54 @@
 @import "tailwindcss";
+
+@theme {
+  --color-background: #131315;
+  --color-surface: #131315;
+  --color-surface-dim: #131315;
+  --color-surface-bright: #39393b;
+  --color-surface-container-lowest: #0e0e10;
+  --color-surface-container-low: #1c1b1d;
+  --color-surface-container: #201f22;
+  --color-surface-container-high: #2a2a2c;
+  --color-surface-container-highest: #353437;
+  --color-surface-variant: #353437;
+
+  --color-on-background: #e5e1e4;
+  --color-on-surface: #e5e1e4;
+  --color-on-surface-variant: #d3c5ac;
+
+  --color-primary: #ffd165;
+  --color-primary-container: #eab308;
+  --color-primary-fixed: #ffdf9a;
+  --color-primary-fixed-dim: #f7be1d;
+  --color-on-primary: #3f2e00;
+  --color-on-primary-container: #604700;
+
+  --color-secondary: #ffe083;
+  --color-secondary-container: #eec200;
+  --color-secondary-fixed: #ffe083;
+  --color-secondary-fixed-dim: #eec200;
+  --color-on-secondary: #3c2f00;
+
+  --color-outline: #9b8f79;
+  --color-outline-variant: #4f4633;
+
+  --color-error: #ffb4ab;
+  --color-error-container: #93000a;
+  --color-on-error: #690005;
+  --color-on-error-container: #ffdad6;
+
+  --font-headline: "Space Grotesk", sans-serif;
+  --font-body: "Hanken Grotesk", sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #131315;
+    color: #e5e1e4;
+    font-family: "Hanken Grotesk", sans-serif;
+    overscroll-behavior: none;
+  }
+}

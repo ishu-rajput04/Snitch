@@ -19,3 +19,9 @@ export const validationRegisterUser = [
     body("isSeller").isBoolean().notEmpty().withMessage("Role is required"),
     validateRequest
 ]
+
+export const validationLoginUser = [
+    body("email").isEmail().withMessage("Email is required"),
+    body("password").isLength({ min: 6 }).withMessage("Password must be at least 6 characters long"),
+    validateRequest
+]
