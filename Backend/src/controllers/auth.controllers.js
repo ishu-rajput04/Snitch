@@ -103,6 +103,29 @@ export async function loginController(req, res) {
 }
 
 
-export async function googleCallback(req, res){
-    await sendTokenResponse(req.user, res, "user login successfully.", CONFIG.FRONTEND_URL)
+export async function googleCallback(req, res) {
+    const { id, emails, displayName, photos } = req.user;
+    const email = emails[0].value;
+    const profilePic = photos[0].value;
+    let user = await userModel.findOne({
+        email
+    })
+
+    if (!user) {
+        user = userModel.create({
+            email,
+            googleId: id,
+            fullname: displayName,
+        })
+    }
+
+    const token = jwt.sign({
+        id: user._id
+    }, CONFIG.JWT_SECRET, {
+        expiresIn: "7d"
+    })
+
+    res.cookie("token", token)
+
+    res.redirect("http://localhost:5173/")
 }

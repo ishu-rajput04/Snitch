@@ -22,27 +22,7 @@ passport.use(new GoogrlStrategy({
     callbackURL: CONFIG.GOOGLE_CALLBACK_URL
 }, async (accessToken, refreshToken, profile, done) => {
     try {
-        const email = profile.emails?.[0]?.value
-        if (!email || profile._json.email_verified !== true) {
-            return done(null, false)
-        }
-
-        let user = await userModel.findOne({ googleId: profile.id })
-        if (!user) {
-            user = await userModel.findOne({ email })
-            if (user) {
-                user.googleId = profile.id
-                await user.save()
-            } else {
-                user = await userModel.create({
-                    fullname: profile.displayName || email.split("@")[0],
-                    email,
-                    googleId: profile.id,
-                })
-            }
-        }
-
-        return done(null, user)
+        return done(null, profile)
     } catch (error) {
         return done(error)
     }
