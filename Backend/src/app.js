@@ -6,7 +6,7 @@ import CORS from 'cors'
 import passport from "passport"
 import { Strategy as GoogrlStrategy } from "passport-google-oauth20"
 import { CONFIG } from "./config/config.js"
-import userModel from "./models/auth.model.js"
+import pdtRouter from "./routes/product.route.js"
 
 const app = express()
 
@@ -43,5 +43,7 @@ app.use(CORS({
 
 
 app.use("/api/auth", authRouter)
+
+app.use("/api/product", pdtRouter)
 
 export default app

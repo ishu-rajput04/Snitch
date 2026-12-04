@@ -2,7 +2,7 @@ import userModel from "../models/auth.model.js"
 import jwt from "jsonwebtoken"
 import { CONFIG } from "../config/config.js"
 
-async function sendTokenResponse(user, res, message, redirectUrl) {
+async function sendTokenResponse(user, res, message) {
     const token = jwt.sign({
         id: user._id,
     }, CONFIG.JWT_SECRET, {
@@ -10,9 +10,6 @@ async function sendTokenResponse(user, res, message, redirectUrl) {
     })
     res.cookie("token", token)
 
-    if (redirectUrl) {
-        return res.redirect(redirectUrl)
-    }
 
     res.status(201).json({
         message,
@@ -27,7 +24,7 @@ async function sendTokenResponse(user, res, message, redirectUrl) {
 }
 
 export async function registerController(req, res) {
-    const { fullname, password, email, contact, role: isSeller } = req.body
+    const { fullname, password, email, contact, isSeller = false } = req.body
     // check user exist or not
 
     try {
@@ -101,7 +98,6 @@ export async function loginController(req, res) {
         })
     }
 }
-
 
 export async function googleCallback(req, res) {
     const { id, emails, displayName, photos } = req.user;

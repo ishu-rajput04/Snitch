@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { googleCallback, loginController, registerController } from "../controllers/auth.controllers.js";
+import { googleCallback, loginController, registerController } from "../controllers/auth.controller.js";
 import { validationLoginUser, validationRegisterUser } from "../validators/auth.validator.js";
 import passport from "passport";
 import { CONFIG } from "../config/config.js";

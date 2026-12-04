@@ -1,0 +1,35 @@
+import pdtModel from "../models/product.model.js"
+import { uploadFile } from "../services/imageKit.service.js"
+
+export const addProduct = async (req, res) => {
+    const { title, description, priceAmount, priceCurrency } = req.body
+    const seller = req.user
+
+    const images = await Promise.all(req.files.map(async (file) => {
+        const uploadedImage = await uploadFile({
+            buffer: file.buffer,
+            fileName: file.originalname
+        })
+        return {
+            url: uploadedImage.url,
+            alt: file.originalname
+        };
+    }))
+
+    const product = await pdtModel.create({
+        title,
+        description,
+        price: {
+            amount: priceAmount,
+            currency: priceCurrency
+        },
+        images,
+        seller: seller._id
+    })
+
+    res.status(201).json({
+        message: "Product added successfully.",
+        success: true,
+        product
+    })
+}
