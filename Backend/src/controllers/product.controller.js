@@ -33,3 +33,17 @@ export const addProduct = async (req, res) => {
         product
     })
 }
+
+export const getSellerProduct = async (req, res) => {
+
+    const seller = req.user
+
+    const allPdt = await pdtModel.find({
+        seller: seller._id
+    })
+    res.status(200).json({
+        message:"All products fetched successfully.",
+        success:true,
+        products: allPdt
+    })
+}

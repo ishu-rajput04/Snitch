@@ -44,6 +44,6 @@ app.use(CORS({
 
 app.use("/api/auth", authRouter)
 
-app.use("/api/product", pdtRouter)
+app.use("/api/products", pdtRouter)
 
 export default app
