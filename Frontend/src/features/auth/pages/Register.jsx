@@ -80,35 +80,43 @@ const Register = () => {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout
+      eyebrow="Vault Registration"
+      headlineTop="Crafted for the"
+      headlineAccent="private vault."
+      description="Join the Snitch vault for curated apparel releases or launch your own atelier."
+    >
       {/* Header */}
-      <div className="space-y-1">
-        <h2 className="font-headline text-2xl font-semibold tracking-tight text-white">
-          Create Account
+      <div className="space-y-0.5">
+        <p className="font-body text-[10px] font-medium uppercase tracking-[0.2em] text-primary">
+          Atelier Vault
+        </p>
+        <h2 className="font-headline text-2xl sm:text-[26px] font-normal tracking-[-0.01em] text-on-surface">
+          Claim Your Vault
         </h2>
       </div>
 
       {errorMsg && (
         <div
           role="alert"
-          className="flex items-center gap-2 py-2 border-b border-error/60 text-error text-xs"
+          className="flex items-center gap-2 py-1.5 border-b border-error/50 text-error text-xs"
         >
           <span className="material-symbols-outlined text-[16px]">error</span>
           <span>{errorMsg}</span>
         </div>
       )}
 
-      <form className="space-y-3" onSubmit={handleSubmit} noValidate>
+      <form className="space-y-2.5" onSubmit={handleSubmit} noValidate>
         {/* Full Name */}
         <div className="space-y-1">
           <label
             htmlFor="fullname"
-            className="block font-headline text-[10px] font-medium uppercase tracking-[0.16em] text-white/65"
+            className="block font-body text-[10px] font-medium uppercase tracking-[0.18em] text-on-surface-variant"
           >
             Full Name
           </label>
           <div className="relative flex items-center">
-            <span className="material-symbols-outlined absolute left-0 text-white/40 text-[17px]">
+            <span className="material-symbols-outlined absolute left-3 text-outline text-[16px]">
               person
             </span>
             <input
@@ -119,7 +127,7 @@ const Register = () => {
               value={formData.fullname}
               onChange={handleChange}
               placeholder="Julian Vance"
-              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-2 py-1.5 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
+              className="w-full bg-surface-container-low border border-outline-variant/80 focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded pl-9 pr-3 py-2 text-sm text-on-surface placeholder:text-outline/75 transition-colors duration-200"
             />
           </div>
         </div>
@@ -128,12 +136,12 @@ const Register = () => {
         <div className="space-y-1">
           <label
             htmlFor="email"
-            className="block font-headline text-[10px] font-medium uppercase tracking-[0.16em] text-white/65"
+            className="block font-body text-[10px] font-medium uppercase tracking-[0.18em] text-on-surface-variant"
           >
             Email Address
           </label>
           <div className="relative flex items-center">
-            <span className="material-symbols-outlined absolute left-0 text-white/40 text-[17px]">
+            <span className="material-symbols-outlined absolute left-3 text-outline text-[16px]">
               mail
             </span>
             <input
@@ -144,7 +152,7 @@ const Register = () => {
               value={formData.email}
               onChange={handleChange}
               placeholder="you@example.com"
-              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-2 py-1.5 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
+              className="w-full bg-surface-container-low border border-outline-variant/80 focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded pl-9 pr-3 py-2 text-sm text-on-surface placeholder:text-outline/75 transition-colors duration-200"
             />
           </div>
         </div>
@@ -154,16 +162,16 @@ const Register = () => {
           <div className="flex items-center justify-between">
             <label
               htmlFor="contact"
-              className="block font-headline text-[10px] font-medium uppercase tracking-[0.16em] text-white/65"
+              className="block font-body text-[10px] font-medium uppercase tracking-[0.18em] text-on-surface-variant"
             >
               Contact Number
             </label>
-            <span className="font-headline text-[10px] tracking-wider text-white/40">
+            <span className="font-body text-[10px] tracking-wider text-outline">
               {formData.contact.length}/10
             </span>
           </div>
           <div className="relative flex items-center">
-            <span className="material-symbols-outlined absolute left-0 text-white/40 text-[17px]">
+            <span className="material-symbols-outlined absolute left-3 text-outline text-[16px]">
               call
             </span>
             <input
@@ -176,7 +184,7 @@ const Register = () => {
               value={formData.contact}
               onChange={handleChange}
               placeholder="9876543210"
-              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-2 py-1.5 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
+              className="w-full bg-surface-container-low border border-outline-variant/80 focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded pl-9 pr-3 py-2 text-sm text-on-surface placeholder:text-outline/75 transition-colors duration-200"
             />
           </div>
         </div>
@@ -185,12 +193,12 @@ const Register = () => {
         <div className="space-y-1">
           <label
             htmlFor="password"
-            className="block font-headline text-[10px] font-medium uppercase tracking-[0.16em] text-white/65"
+            className="block font-body text-[10px] font-medium uppercase tracking-[0.18em] text-on-surface-variant"
           >
             Password
           </label>
           <div className="relative flex items-center">
-            <span className="material-symbols-outlined absolute left-0 text-white/40 text-[17px]">
+            <span className="material-symbols-outlined absolute left-3 text-outline text-[16px]">
               lock
             </span>
             <input
@@ -202,48 +210,48 @@ const Register = () => {
               value={formData.password}
               onChange={handleChange}
               placeholder="Minimum 6 characters"
-              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-8 py-1.5 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
+              className="w-full bg-surface-container-low border border-outline-variant/80 focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded pl-9 pr-9 py-2 text-sm text-on-surface placeholder:text-outline/75 transition-colors duration-200"
             />
             <button
               type="button"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-0 text-white/40 hover:text-[#facc15] transition-colors cursor-pointer"
+              className="absolute right-3 text-outline hover:text-primary transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px]">
+              <span className="material-symbols-outlined text-[17px]">
                 {showPassword ? 'visibility_off' : 'visibility'}
               </span>
             </button>
           </div>
         </div>
 
-        {/* Unboxed isSeller Flag Row */}
+        {/* isSeller Toggle Row */}
         <div
           onClick={toggleSeller}
-          className={`py-2.5 border-b transition-colors cursor-pointer select-none flex items-center justify-between gap-3 ${
+          className={`px-3 py-2 rounded border transition-colors cursor-pointer select-none flex items-center justify-between gap-3 ${
             formData.isSeller
-              ? 'border-[#eab308]'
-              : 'border-white/15 hover:border-white/35'
+              ? 'bg-surface-container border-primary'
+              : 'bg-surface-container-low border-outline-variant/70 hover:border-outline'
           }`}
         >
           <div className="flex items-center gap-2.5">
             <span
-              className={`material-symbols-outlined text-[19px] transition-colors ${
-                formData.isSeller ? 'text-[#facc15]' : 'text-white/45'
+              className={`material-symbols-outlined text-[18px] transition-colors ${
+                formData.isSeller ? 'text-primary' : 'text-outline'
               }`}
             >
               storefront
             </span>
             <div>
-              <div className="text-[13px] font-medium text-white flex items-center gap-2">
+              <div className="text-[12.5px] font-medium text-on-surface flex items-center gap-2">
                 <span>Register as a Seller</span>
                 {formData.isSeller && (
-                  <span className="text-[9px] font-headline font-semibold uppercase tracking-[0.14em] text-[#facc15]">
+                  <span className="text-[9px] font-body font-medium uppercase tracking-[0.16em] text-primary">
                     · Active
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-white/50">
+              <p className="text-[11px] text-on-surface-variant">
                 Sell your clothing drops on Snitch
               </p>
             </div>
@@ -259,50 +267,51 @@ const Register = () => {
               toggleSeller();
             }}
             className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full p-0.5 transition-colors ${
-              formData.isSeller ? 'bg-[#eab308]' : 'bg-white/20'
+              formData.isSeller ? 'bg-primary' : 'bg-outline-variant'
             }`}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full transition-transform ${
-                formData.isSeller
-                  ? 'translate-x-4 bg-[#09090b]'
-                  : 'translate-x-0 bg-white'
+              className={`inline-block h-4 w-4 transform rounded-full bg-on-primary transition-transform ${
+                formData.isSeller ? 'translate-x-4' : 'translate-x-0'
               }`}
             />
           </button>
         </div>
-             
+
         {/* Submit Button */}
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-2.5 mt-2 bg-gradient-to-r from-[#d4a017] via-[#eab308] to-[#facc15] hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed text-[#09090b] font-headline text-xs font-bold tracking-[0.2em] uppercase rounded-full shadow-[0_6px_28px_rgba(234,179,8,0.3)] transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-2.5 mt-1 bg-primary hover:bg-primary-container disabled:opacity-60 disabled:cursor-not-allowed text-on-primary font-body text-[11px] font-medium tracking-[0.16em] uppercase rounded transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
         >
           <span>
             {isSubmitting
-              ? 'Creating Account...'
+              ? 'Opening Vault...'
               : formData.isSeller
-                ? 'Create Seller Account'
-                : 'Create Account'}
+                ? 'Claim Seller Vault'
+                : 'Claim Vault'}
           </span>
-          <span className="material-symbols-outlined text-[16px]">
+          <span className="material-symbols-outlined text-[15px]">
             arrow_forward
           </span>
         </button>
       </form>
-      <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-white/40">
-        <span className="h-px flex-1 bg-white/15" />
+
+      <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-outline">
+        <span className="h-px flex-1 bg-outline-variant/70" />
         <span>Or continue with</span>
-        <span className="h-px flex-1 bg-white/15" />
+        <span className="h-px flex-1 bg-outline-variant/70" />
       </div>
+
       <GoogleSignInButton />
-      <p className="text-center text-xs text-white/55 pt-1">
-        Already have an account?{' '}
+
+      <p className="text-center text-xs text-on-surface-variant">
+        Already hold a vault?{' '}
         <Link
           to="/login"
-          className="text-[#facc15] hover:underline font-medium"
+          className="text-primary hover:text-primary-container underline underline-offset-4 font-medium transition-colors"
         >
-          Sign in
+          Enter the vault
         </Link>
       </p>
     </AuthLayout>

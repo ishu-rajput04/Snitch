@@ -1,76 +1,88 @@
-import heroImage from '../../../assets/register-hero.jpg';
+import { Link } from 'react-router';
+import heroImage from '../../../assets/atelier-hero.jpg';
 
 const AuthLayout = ({
-  eyebrow = 'Curated Streetwear',
+  eyebrow = 'Curated Atelier',
   headlineTop = 'Crafted for',
-  headlineAccent = 'Bold.',
-  description = 'Access limited apparel drops or launch your own label inside the Snitch marketplace.',
+  headlineAccent = 'quiet form.',
+  description = 'Access curated seasonal drops or manage your label inside the Snitch atelier.',
   children,
 }) => {
   return (
-    <main className="relative w-full min-h-screen bg-[#09090b] text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
-      {/* Full-Viewport Centered Editorial Background Image */}
-      <div
-        className="absolute inset-0 bg-cover bg-no-repeat"
-        style={{ backgroundImage: `url('${heroImage}')` }}
-        aria-hidden="true"
-      />
+    <main className="min-h-screen lg:h-screen lg:overflow-hidden w-full bg-surface text-on-surface font-body antialiased flex flex-col lg:flex-row selection:bg-primary-fixed selection:text-on-background">
+      {/* LEFT SIDE: FULL-BLEED EDITORIAL IMAGE WITH TEXT OVERLAY */}
+      <section className="relative hidden lg:flex lg:w-[48%] h-full overflow-hidden flex-col justify-between p-10 border-r border-outline-variant/60">
+        {/* Background Image */}
+        <div
+          className="absolute inset-0 bg-cover bg-position-[5%_top] "
+          style={{ backgroundImage: `url('${heroImage}')` }}
+          aria-hidden="true"
+        />
 
-      {/* Smooth Atmospheric Vignettes (no boxy split) */}
-      <div
-        className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(9,9,11,0.35)_0%,rgba(9,9,11,0.78)_65%,rgba(9,9,11,0.95)_100%)]"
-        aria-hidden="true"
-      />
-      <div
-        className="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#09090b]/75 via-[#09090b]/30 to-[#09090b]/90"
-        aria-hidden="true"
-      />
+        {/* Warm Editorial Atmospheric Overlay */}
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-[#1c1614]/80 via-[#1c1614]/35 to-[#1c1614]/50"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-[#1c1614]/5 via-transparent to-[#fcf9f4]/15"
+          aria-hidden="true"
+        />
 
-      {/* Top Gold Hairline Highlight */}
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#facc15]/50 to-transparent z-20"
-        aria-hidden="true"
-      />
+        {/* Top Bar Overlay */}
+        <div className="relative z-10 flex items-center justify-between">
+          <Link
+            to="/"
+            className="font-headline text-lg font-normal uppercase tracking-[0.26em] text-[#fcf9f4] hover:text-primary-fixed transition-colors"
+          >
+            SNITCH
+          </Link>
+          <span className="font-body text-[10px] font-medium uppercase tracking-[0.22em] text-primary-fixed">
+            Curated Atelier
+          </span>
+        </div>
 
-      <div className="relative z-10 w-full min-h-screen grid grid-cols-1 lg:grid-cols-12">
-        {/* LEFT SIDE: MINIMAL EDITORIAL COPY */}
-        <section className="lg:col-span-6 flex flex-col justify-between p-7 sm:p-10 lg:p-14 min-h-[220px]">
-          {/* Brand Wordmark */}
-          <div className="flex items-center gap-3">
-            <span className="font-headline text-base uppercase tracking-[0.28em] text-white font-semibold">
+        {/* Overlaid Editorial Copy */}
+        <div className="relative top-28 z-10 my-auto space-y-3 max-w-sm">
+          <p className="font-body text-[10px] font-medium uppercase tracking-[0.24em] text-primary-fixed">
+            {eyebrow}
+          </p>
+          <h1 className="font-headline text-3xl xl:text-[42px] font-normal text-[#fcf9f4] leading-[1.15] tracking-[-0.015em]">
+            {headlineTop}{' '}
+            <span className="italic text-primary-fixed">{headlineAccent}</span>
+          </h1>
+          <div className="w-8 h-px bg-primary-fixed-dim/80" />
+          <p className="text-xs xl:text-sm text-[#fcf9f4]/80 leading-relaxed max-w-xs">
+            {description}
+          </p>
+        </div>
+
+        {/* Bottom Seasonal Caption Overlay */}
+        <div className="relative z-10 flex items-center justify-between pt-4 border-t border-[#fcf9f4]/20 text-[10px] font-body uppercase tracking-[0.2em] text-[#fcf9f4]/65">
+          <span>Streetwear Edit</span>
+          <span className="text-primary-fixed">New Season</span>
+        </div>
+      </section>
+
+      {/* RIGHT SIDE: WARM SILK-BEIGE FORM */}
+      <section className="flex-1 lg:w-[52%] min-h-screen lg:min-h-0 lg:h-full bg-surface flex flex-col justify-center px-6 sm:px-10 lg:px-14 py-8 lg:py-6">
+        <div className="w-full max-w-[380px] mx-auto space-y-4">
+          {/* Mobile / Tablet Wordmark */}
+          <div className="lg:hidden flex items-center justify-between pb-3 border-b border-outline-variant/50">
+            <Link
+              to="/"
+              className="font-headline text-base font-normal uppercase tracking-[0.26em] text-on-surface"
+            >
               SNITCH
+            </Link>
+            <span className="font-body text-[10px] font-medium uppercase tracking-[0.2em] text-primary">
+              Curated Atelier
             </span>
           </div>
 
-          {/* Editorial Copy */}
-          <div className="space-y-3 my-8 lg:my-0">
-            <p className="font-headline text-[10px] font-semibold uppercase tracking-[0.24em] text-[#facc15]">
-              {eyebrow}
-            </p>
-            <h1 className="font-headline text-3xl sm:text-4xl font-semibold uppercase text-white leading-[1.12] tracking-tight">
-              {headlineTop} <br />
-              the <span className="text-[#facc15] italic">{headlineAccent}</span>
-            </h1>
-            <div className="w-8 h-px bg-[#eab308]/70" />
-            <p className="text-xs sm:text-sm text-white/75 leading-relaxed max-w-xs">
-              {description}
-            </p>
-          </div>
-
-          <div className="hidden lg:flex items-center gap-6 text-[10px] font-headline uppercase tracking-[0.2em] text-white/45">
-            <span>Streetwear Edit</span>
-            <span className="text-[#eab308]/80">New Season</span>
-          </div>
-        </section>
-
-        {/* RIGHT SIDE: UNBOXED LUXURY FORM */}
-        <section className="lg:col-span-6 p-6 sm:p-10 lg:px-14 lg:py-8 flex flex-col justify-center">
-          <div className="w-full max-w-[360px] mx-auto space-y-5">
-            {children}
-            
-          </div>
-        </section>
-      </div>
+          {children}
+        </div>
+      </section>
     </main>
   );
 };

@@ -60,42 +60,45 @@ const Login = () => {
 
   return (
     <AuthLayout
-      eyebrow="Welcome Back"
+      eyebrow="Private Vault"
       headlineTop="Return to"
-      headlineAccent="Style."
-      description="Sign in to track your orders, explore new drops, or manage your Snitch seller storefront."
+      headlineAccent="your vault."
+      description="Unlock your private wardrobe, track releases, or curate your Snitch seller atelier."
     >
       {/* Header */}
-      <div className="space-y-1">
-        <h2 className="font-headline text-2xl font-semibold tracking-tight text-white">
-          Sign In
+      <div className="space-y-1 pb-1">
+        <p className="font-body text-[10px] font-medium uppercase tracking-[0.2em] text-primary">
+          Member Vault
+        </p>
+        <h2 className="font-headline text-2xl sm:text-[28px] font-normal tracking-[-0.01em] text-on-surface">
+          Enter the Vault
         </h2>
-        <p className="text-[13px] text-white/60">
-          Enter your credentials to access your account.
+        <p className="text-[13px] text-on-surface-variant">
+          Present your credentials to unlock your private collection.
         </p>
       </div>
 
       {errorMsg && (
         <div
           role="alert"
-          className="flex items-center gap-2 py-2 border-b border-error/60 text-error text-xs"
+          className="flex items-center gap-2 py-2 border-b border-error/50 text-error text-xs"
         >
           <span className="material-symbols-outlined text-[16px]">error</span>
           <span>{errorMsg}</span>
         </div>
       )}
 
-      <form className="space-y-5" onSubmit={handleSubmit} noValidate>
+      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         {/* Email */}
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <label
             htmlFor="login-email"
-            className="block font-headline text-[10px] font-medium uppercase tracking-[0.16em] text-white/65"
+            className="block font-body text-[10px] font-medium uppercase tracking-[0.18em] text-on-surface-variant"
           >
             Email Address
           </label>
           <div className="relative flex items-center">
-            <span className="material-symbols-outlined absolute left-0 text-white/40 text-[17px]">
+            <span className="material-symbols-outlined absolute left-3 text-outline text-[17px]">
               mail
             </span>
             <input
@@ -106,23 +109,21 @@ const Login = () => {
               value={formData.email}
               onChange={handleChange}
               placeholder="you@example.com"
-              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-2 py-2 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
+              className="w-full bg-surface-container-low border border-outline-variant/80 focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded pl-10 pr-3 py-2.5 text-sm text-on-surface placeholder:text-outline/75 transition-colors duration-200"
             />
           </div>
         </div>
 
         {/* Password */}
-        <div className="space-y-1">
-          <div className="flex items-center justify-between">
-            <label
-              htmlFor="login-password"
-              className="block font-headline text-[10px] font-medium uppercase tracking-[0.16em] text-white/65"
-            >
-              Password
-            </label>
-          </div>
+        <div className="space-y-1.5">
+          <label
+            htmlFor="login-password"
+            className="block font-body text-[10px] font-medium uppercase tracking-[0.18em] text-on-surface-variant"
+          >
+            Password
+          </label>
           <div className="relative flex items-center">
-            <span className="material-symbols-outlined absolute left-0 text-white/40 text-[17px]">
+            <span className="material-symbols-outlined absolute left-3 text-outline text-[17px]">
               lock
             </span>
             <input
@@ -133,13 +134,13 @@ const Login = () => {
               value={formData.password}
               onChange={handleChange}
               placeholder="Enter your password"
-              className="w-full bg-transparent text-white border-0 border-b border-white/20 pl-7 pr-8 py-2 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#eab308] transition-colors"
+              className="w-full bg-surface-container-low border border-outline-variant/80 focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded pl-10 pr-10 py-2.5 text-sm text-on-surface placeholder:text-outline/75 transition-colors duration-200"
             />
             <button
               type="button"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-0 text-white/40 hover:text-[#facc15] transition-colors cursor-pointer"
+              className="absolute right-3 text-outline hover:text-primary transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[18px]">
                 {showPassword ? 'visibility_off' : 'visibility'}
@@ -152,29 +153,30 @@ const Login = () => {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3 mt-2 bg-gradient-to-r from-[#d4a017] via-[#eab308] to-[#facc15] hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed text-[#09090b] font-headline text-xs font-bold tracking-[0.2em] uppercase rounded-full shadow-[0_6px_28px_rgba(234,179,8,0.3)] transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-2.5 mt-1 bg-primary hover:bg-primary-container disabled:opacity-60 disabled:cursor-not-allowed text-on-primary font-body text-[11px] font-medium tracking-[0.16em] uppercase rounded transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
         >
-          <span>{isSubmitting ? 'Signing In...' : 'Sign In'}</span>
-          <span className="material-symbols-outlined text-[16px]">
+          <span>{isSubmitting ? 'Unlocking Vault...' : 'Unlock Vault'}</span>
+          <span className="material-symbols-outlined text-[15px]">
             arrow_forward
           </span>
         </button>
       </form>
 
-      <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-white/40">
-        <span className="h-px flex-1 bg-white/15" />
+      <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-outline">
+        <span className="h-px flex-1 bg-outline-variant/70" />
         <span>Or continue with</span>
-        <span className="h-px flex-1 bg-white/15" />
+        <span className="h-px flex-1 bg-outline-variant/70" />
       </div>
+
       <GoogleSignInButton />
 
-      <p className="text-center text-xs text-white/55 pt-1">
-        New to Snitch?{' '}
+      <p className="text-center text-xs text-on-surface-variant pt-1">
+        New to the house?{' '}
         <Link
           to="/register"
-          className="text-[#facc15] hover:underline font-medium"
+          className="text-primary hover:text-primary-container underline underline-offset-4 font-medium transition-colors"
         >
-          Create an account
+          Request vault access
         </Link>
       </p>
     </AuthLayout>

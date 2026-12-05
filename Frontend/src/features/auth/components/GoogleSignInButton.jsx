@@ -1,13 +1,9 @@
 const GoogleSignInButton = () => (
   <a
     href="/api/auth/google"
-    className="w-full py-3 border border-white/20 hover:border-white/40 text-white font-headline text-xs font-semibold tracking-[0.12em] uppercase rounded-full transition-colors flex items-center justify-center gap-3"
+    className="w-full py-2.5 bg-transparent hover:bg-surface-container-low border border-outline-variant hover:border-primary text-on-surface font-body text-[11px] font-medium tracking-[0.14em] uppercase rounded transition-colors duration-200 flex items-center justify-center gap-2.5"
   >
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 48 48"
-      className="h-4 w-4"
-    >
+    <svg aria-hidden="true" viewBox="0 0 48 48" className="h-4 w-4">
       <path
         fill="#EA4335"
         d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"
@@ -25,7 +21,7 @@ const GoogleSignInButton = () => (
         d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"
       />
     </svg>
-    Continue with Google
+    <span>Continue with Google</span>
   </a>
 );
 
