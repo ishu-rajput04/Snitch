@@ -1,57 +1,61 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import AuthLayout from '../components/AuthLayout';
-import GoogleSignInButton from '../components/GoogleSignInButton';
-import { useAuth } from '../hooks/useAuth';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import AuthLayout from "../components/AuthLayout";
+import GoogleSignInButton from "../components/GoogleSignInButton";
+import { useAuth } from "../hooks/useAuth";
 
 const Login = () => {
   const { handleLogin } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
+    email: "",
+    password: "",
   });
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState(
-    new URLSearchParams(window.location.search).get('error') ===
-      'google_auth_failed'
-      ? 'Google sign-in failed. Please try again.'
-      : '',
+    new URLSearchParams(window.location.search).get("error") ===
+      "google_auth_failed"
+      ? "Google sign-in failed. Please try again."
+      : "",
   );
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setErrorMsg('');
+    setErrorMsg("");
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setErrorMsg('');
+    setErrorMsg("");
 
     if (!formData.email.trim()) {
-      setErrorMsg('Email address is required.');
+      setErrorMsg("Email address is required.");
       return;
     }
     if (!formData.password) {
-      setErrorMsg('Password is required.');
+      setErrorMsg("Password is required.");
       return;
     }
 
     try {
       setIsSubmitting(true);
-      await handleLogin({
+      const user = await handleLogin({
         email: formData.email.trim(),
         password: formData.password,
       });
-      navigate('/');
+      if (user.role == "buyer") {
+        navigate("/");
+      } else if (user.role == "seller") {
+        navigate("/seller/dashboard");
+      }
     } catch (err) {
       const apiMessage =
         err?.response?.data?.message ||
         err?.response?.data?.errors?.[0]?.msg ||
-        'Sign in failed. Please check your credentials.';
+        "Sign in failed. Please check your credentials.";
       setErrorMsg(apiMessage);
     } finally {
       setIsSubmitting(false);
@@ -129,7 +133,7 @@ const Login = () => {
             <input
               id="login-password"
               name="password"
-              type={showPassword ? 'text' : 'password'}
+              type={showPassword ? "text" : "password"}
               required
               value={formData.password}
               onChange={handleChange}
@@ -138,12 +142,12 @@ const Login = () => {
             />
             <button
               type="button"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? "Hide password" : "Show password"}
               onClick={() => setShowPassword((prev) => !prev)}
               className="absolute right-3 text-outline hover:text-primary transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[18px]">
-                {showPassword ? 'visibility_off' : 'visibility'}
+                {showPassword ? "visibility_off" : "visibility"}
               </span>
             </button>
           </div>
@@ -155,7 +159,7 @@ const Login = () => {
           disabled={isSubmitting}
           className="w-full py-2.5 mt-1 bg-primary hover:bg-primary-container disabled:opacity-60 disabled:cursor-not-allowed text-on-primary font-body text-[11px] font-medium tracking-[0.16em] uppercase rounded transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
         >
-          <span>{isSubmitting ? 'Unlocking Vault...' : 'Unlock Vault'}</span>
+          <span>{isSubmitting ? "Unlocking Vault..." : "Unlock Vault"}</span>
           <span className="material-symbols-outlined text-[15px]">
             arrow_forward
           </span>
@@ -171,7 +175,7 @@ const Login = () => {
       <GoogleSignInButton />
 
       <p className="text-center text-xs text-on-surface-variant pt-1">
-        New to the house?{' '}
+        New to the house?{" "}
         <Link
           to="/register"
           className="text-primary hover:text-primary-container underline underline-offset-4 font-medium transition-colors"

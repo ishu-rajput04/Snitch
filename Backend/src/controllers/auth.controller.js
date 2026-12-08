@@ -125,3 +125,17 @@ export async function googleCallback(req, res) {
 
     res.redirect("http://localhost:5173/")
 }
+
+export async function getMeController(req, res) {
+    const user = req.user
+    res.status(200).json({
+        success: true,
+        message: "user fetched successfully.",
+        user:{
+            name:user.fullname,
+            email:user.email,
+            contact:user.contact,
+            role:user.role
+        }
+    })
+}
