@@ -1,13 +1,13 @@
 import { Router } from 'express'
 import { authenticateSeller } from '../middlewares/auth.middleware.js'
-import { addProduct, getAllPdts, getSellerProduct } from '../controllers/product.controller.js'
+import { addProduct, getAllPdts, getProductDetail, getSellerProduct } from '../controllers/product.controller.js'
 import { validationAddProduct } from '../validators/product.validator.js'
 import multer from "multer"
 
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: {
-        fileSize: 5 * 1024 * 1024
+        fileSize: 10 * 1024 * 1024
     }
 })
 
@@ -29,6 +29,12 @@ router.get("/seller/getproduct", authenticateSeller, getSellerProduct)
  * @desc Get all products
  * @access public
  */
-
 router.get("/", getAllPdts)
+
+/* @route GET /api/products/prodcutDetails
+ * @desc Get products details
+ * @access public
+ */
+router.get("/:productId", getProductDetail)
+
 export default router

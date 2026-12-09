@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
-import { useSelector } from "react-redux";
 import { useProduct } from "../hooks/useProduct";
 import { DUMMY_PRODUCTS } from "../../../utils/dummyProducts";
 import { formatProductPrice } from "../../../utils/formatPrice";
@@ -14,108 +13,96 @@ import {
 import BagDrawer from "../components/BagDrawer";
 import AccountMenu from "../../auth/components/AccountMenu";
 
-const SIZES = ["XS", "S", "M", "L", "XL"];
+const COLOR_SWATCHES = {
+  Charcoal: "bg-[#1c1c19]",
+  Espresso: "bg-[#4a3728]",
+  Camel: "bg-[#c89d66]",
+};
 
-const DETAIL_TABS = [
-  {
-    id: "fit",
-    label: "Fit & Sizing",
-    content:
-      "Relaxed architectural cut designed for clean layering. Take your regular size for a draped fit, or size down for a closer profile.",
-  },
-  {
-    id: "care",
-    label: "Fabric & Care",
-    content:
-      "Gentle cold machine wash or dry clean recommended. Steam on low heat inside out to preserve weave and finish.",
-  },
-  {
-    id: "shipping",
-    label: "Delivery & Returns",
-    content:
-      "Complimentary express dispatch within 24 hours. 14-day hassle-free exchange or return on unworn pieces with original tags.",
-  },
+const SIZE_GUIDE = [
+  { size: "XS", chest: '36"', length: '26.5"', shoulder: '17"' },
+  { size: "S", chest: '38"', length: '27.5"', shoulder: '17.5"' },
+  { size: "M", chest: '40"', length: '28.5"', shoulder: '18.2"' },
+  { size: "L", chest: '42"', length: '29.5"', shoulder: '19"' },
+  { size: "XL", chest: '44"', length: '30.5"', shoulder: '19.8"' },
 ];
 
 const ProductDetails = () => {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { handleGetAllProducts } = useProduct();
+  const { handleGetPdtDetail } = useProduct();
 
-  const allProducts = useSelector((state) => state.product.allProducts);
-
-  const [isLoading, setIsLoading] = useState(
-    () => !location.state?.product && allProducts.length === 0
-  );
+  const [product, setProduct] = useState(() => location.state?.product || null);
+  const [loading, setLoading] = useState(() => !location.state?.product);
+  const [selectedColor, setSelectedColor] = useState("Charcoal");
   const [selectedSize, setSelectedSize] = useState("M");
   const [quantity, setQuantity] = useState(1);
-  const [activeImageIdx, setActiveImageIdx] = useState(0);
-  const [activeTab, setActiveTab] = useState("fit");
-  const [bagAddedToast, setBagAddedToast] = useState(false);
+  const [addedToBag, setAddedToBag] = useState(false);
+  const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [bagOpen, setBagOpen] = useState(false);
   const [buyNowOpen, setBuyNowOpen] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState(false);
-  const [bagOpen, setBagOpen] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-  const [wishlistIds, setWishlistIds] = useState(() => readWishlist());
   const [bagItems, setBagItems] = useState(() => readBag());
+  const [wishlistIds, setWishlistIds] = useState(() => readWishlist());
 
-  useEffect(() => {
-    writeWishlist(wishlistIds);
-  }, [wishlistIds]);
+  const bagCount = bagItems.reduce((sum, item) => sum + item.quantity, 0);
 
   useEffect(() => {
     writeBag(bagItems);
   }, [bagItems]);
 
   useEffect(() => {
+    writeWishlist(wishlistIds);
+  }, [wishlistIds]);
+
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [id]);
 
   useEffect(() => {
-    if (allProducts.length > 0) return;
     let mounted = true;
     (async () => {
       try {
-        await handleGetAllProducts();
+        const data = await handleGetPdtDetail(id);
+        if (mounted && data) {
+          setProduct(data);
+        }
       } catch {
-        // Fallback sample products handle offline preview
+        const sampleMatch =
+          DUMMY_PRODUCTS.find((item) => item._id === id) ||
+          location.state?.product ||
+          null;
+        if (mounted && sampleMatch) {
+          setProduct(sampleMatch);
+        }
       } finally {
-        if (mounted) setIsLoading(false);
+        if (mounted) setLoading(false);
       }
     })();
     return () => {
       mounted = false;
     };
-    // Fetch catalog on direct URL load if store is empty
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allProducts.length]);
-
-  const product = useMemo(() => {
-    const fromLive = allProducts.find((item) => item._id === id);
-    if (fromLive) return fromLive;
-    if (location.state?.product?._id === id) return location.state.product;
-    const fromSample = DUMMY_PRODUCTS.find((item) => item._id === id);
-    if (fromSample) return fromSample;
-    return location.state?.product || null;
-  }, [allProducts, id, location.state]);
+  }, [id, handleGetPdtDetail, location.state]);
 
   const isWishlisted = product ? wishlistIds.includes(product._id) : false;
-  const bagCount = bagItems.reduce((sum, item) => sum + item.quantity, 0);
 
-  const toggleWishlist = (productId) => {
+  const toggleWishlist = () => {
+    if (!product) return;
     setWishlistIds((prev) =>
-      prev.includes(productId)
-        ? prev.filter((item) => item !== productId)
-        : [...prev, productId]
+      prev.includes(product._id)
+        ? prev.filter((item) => item !== product._id)
+        : [...prev, product._id]
     );
   };
 
   const handleAddToBag = () => {
     if (!product) return;
     setBagItems((prev) => addItemToBag(prev, product, selectedSize, quantity));
-    setBagAddedToast(true);
-    setTimeout(() => setBagAddedToast(false), 2600);
+    setAddedToBag(true);
+    setTimeout(() => setAddedToBag(false), 2000);
   };
 
   const handleBuyNow = () => {
@@ -125,6 +112,7 @@ const ProductDetails = () => {
   };
 
   const handleConfirmExpressOrder = () => {
+    if (!product) return;
     setBagItems((prev) => addItemToBag(prev, product, selectedSize, quantity));
     setOrderConfirmed(true);
   };
@@ -155,315 +143,466 @@ const ProductDetails = () => {
     );
   };
 
-  const images = product?.images || [];
-  const safeImageIdx = activeImageIdx < images.length ? activeImageIdx : 0;
-  const activeImage = images[safeImageIdx];
-  const unitAmount = Number(product?.price?.amount || 0);
-  const currency = product?.price?.currency || "INR";
+  if (loading && !product) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-surface text-on-surface px-4">
+        <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 animate-pulse">
+          <div className="lg:col-span-6 aspect-[4/5] max-h-[480px] bg-surface-container-high" />
+          <div className="lg:col-span-6 space-y-4 py-6">
+            <div className="h-4 w-24 bg-surface-container-high" />
+            <div className="h-9 w-3/4 bg-surface-container-high" />
+            <div className="h-6 w-28 bg-surface-container-high" />
+            <div className="h-24 w-full bg-surface-container" />
+            <div className="h-11 w-full bg-surface-container-high" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-surface text-on-surface px-4 text-center space-y-4">
+        <span className="material-symbols-outlined text-4xl text-outline/60">
+          checkroom
+        </span>
+        <h1 className="font-headline text-2xl text-on-surface">
+          Product not found
+        </h1>
+        <button
+          type="button"
+          onClick={() => navigate("/")}
+          className="bg-on-surface hover:bg-primary text-surface px-6 py-2.5 font-body text-[11px] uppercase tracking-[0.18em] transition-colors cursor-pointer"
+        >
+          Back to Collection
+        </button>
+      </div>
+    );
+  }
+
+  const images = product.images || [];
+  const safeImageIndex =
+    images.length > 0 ? activeImageIndex % images.length : 0;
+  const activeImage = images[safeImageIndex];
+  const price = formatProductPrice(product.price);
+  const unitAmount = Number(product.price?.amount || 0);
+  const currency = product.price?.currency || "INR";
+  const colors = product.colors || ["Charcoal", "Espresso", "Camel"];
+  const sizes = product.sizes || ["XS", "S", "M", "L", "XL"];
 
   return (
-    <div className="min-h-screen bg-surface-container-low/50 text-on-surface font-body antialiased selection:bg-primary-fixed selection:text-on-surface">
-      {/* Minimal Floating Product-Sheet Header */}
-      <header className="sticky top-0 z-40 border-b border-outline-variant/40 bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-8 h-14">
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="inline-flex items-center gap-1.5 font-body text-[11px] font-medium uppercase tracking-[0.18em] text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-[16px]">
-              west
-            </span>
-            <span>Collection</span>
-          </button>
-
+    <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body antialiased selection:bg-primary-fixed selection:text-on-surface">
+      {/* Header */}
+      <header className="sticky top-0 z-40 border-b border-outline-variant/40 bg-surface-container-lowest/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-8 h-16">
           <Link
             to="/"
-            className="font-headline text-lg uppercase tracking-[0.28em] text-on-surface"
+            className="flex items-baseline gap-1.5 text-on-surface hover:text-primary transition-colors"
           >
-            SNITCH
+            <span className="font-body text-base sm:text-lg font-bold tracking-[0.14em] uppercase">
+              SNITCH
+            </span>
+            <span className="font-headline italic text-base sm:text-lg font-normal text-on-surface-variant">
+              // Atelier
+            </span>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <nav className="hidden md:flex items-center gap-7">
+            <Link
+              to="/"
+              className="font-body text-[10px] font-medium uppercase tracking-[0.2em] text-on-surface-variant hover:text-on-surface transition-colors"
+            >
+              Home
+            </Link>
+            <Link
+              to="/"
+              className="font-body text-[10px] font-medium uppercase tracking-[0.2em] text-on-surface border-b border-on-surface pb-0.5"
+            >
+              Ready-to-Wear
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={toggleWishlist}
+              aria-label={isWishlisted ? "Remove from liked" : "Like piece"}
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer ${
+                isWishlisted
+                  ? "bg-primary-fixed text-primary"
+                  : "text-on-surface hover:bg-surface-container-low hover:text-primary"
+              }`}
+            >
+              <span
+                className="material-symbols-outlined text-[20px]"
+                style={
+                  isWishlisted
+                    ? {
+                        fontVariationSettings:
+                          "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24",
+                      }
+                    : undefined
+                }
+              >
+                favorite
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => setBagOpen(true)}
               aria-label="Open shopping bag"
-              className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/70 px-3.5 py-1.5 font-body text-[11px] font-medium text-on-surface hover:border-primary hover:text-primary transition-colors cursor-pointer"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[16px]">
+              <span className="material-symbols-outlined text-[20px]">
                 shopping_bag
               </span>
-              <span>Bag ({bagCount})</span>
+              {bagCount > 0 && (
+                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 font-body text-[9px] font-semibold text-on-primary">
+                  {bagCount}
+                </span>
+              )}
             </button>
+
             <AccountMenu />
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 sm:px-8 py-8 sm:py-12">
-        {isLoading && !product ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-pulse">
-            <div className="lg:col-span-7 aspect-[4/5] bg-surface-container-high" />
-            <div className="lg:col-span-5 bg-surface-container-lowest p-8 space-y-5 border border-outline-variant/50">
-              <div className="h-8 w-3/4 bg-surface-container-high" />
-              <div className="h-6 w-28 bg-surface-container-high" />
-              <div className="h-24 w-full bg-surface-container" />
-              <div className="h-12 w-full bg-surface-container-high" />
+      {/* Main Content */}
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {/* Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-5 flex items-center gap-2 font-body text-[10px] uppercase tracking-[0.18em] text-on-surface-variant"
+        >
+          <Link to="/" className="hover:text-primary transition-colors">
+            Ready-to-Wear
+          </Link>
+          <span>/</span>
+          <span className="text-on-surface truncate max-w-[260px]">
+            {product.title}
+          </span>
+        </nav>
+
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Left: Vertical Thumbnail Bar + Compact Main Image */}
+          <div className="lg:col-span-6 flex gap-3 items-start justify-center lg:justify-start">
+            {/* Vertical Thumbnail Bar (up to 5 images) */}
+            <div className="flex flex-col gap-2 w-14 sm:w-16 shrink-0">
+              {images.slice(0, 5).map((img, i) => (
+                <button
+                  key={img._id || img.url || i}
+                  type="button"
+                  onClick={() => setActiveImageIndex(i)}
+                  aria-label={`View image ${i + 1}`}
+                  className={`aspect-[3/4] w-full overflow-hidden border bg-surface-container-low transition-all cursor-pointer ${
+                    safeImageIndex === i
+                      ? "border-primary ring-1 ring-primary"
+                      : "border-outline-variant/60 opacity-70 hover:opacity-100"
+                  }`}
+                >
+                  <img
+                    src={img.url}
+                    alt={img.alt || `Thumbnail ${i + 1}`}
+                    className="w-full h-full object-cover object-center"
+                  />
+                </button>
+              ))}
+            </div>
+
+            {/* Main Image with Prev/Next Buttons */}
+            <div className="relative flex-1 max-w-[340px] sm:max-w-[360px] aspect-[3/4] max-h-[430px] overflow-hidden bg-surface-container-low border border-outline-variant/60">
+              {activeImage?.url ? (
+                <img
+                  src={activeImage.url}
+                  alt={activeImage.alt || product.title}
+                  className="w-full h-full object-cover object-center"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-outline/50">
+                  <span className="material-symbols-outlined text-4xl">
+                    checkroom
+                  </span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                aria-label="Previous image"
+                onClick={() =>
+                  images.length > 1 &&
+                  setActiveImageIndex((prev) =>
+                    prev === 0 ? images.length - 1 : prev - 1
+                  )
+                }
+                disabled={images.length <= 1}
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-surface/90 border border-outline-variant text-on-surface hover:border-primary hover:text-primary disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[15px]">
+                  chevron_left
+                </span>
+              </button>
+
+              <button
+                type="button"
+                aria-label="Next image"
+                onClick={() =>
+                  images.length > 1 &&
+                  setActiveImageIndex((prev) =>
+                    prev === images.length - 1 ? 0 : prev + 1
+                  )
+                }
+                disabled={images.length <= 1}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-surface/90 border border-outline-variant text-on-surface hover:border-primary hover:text-primary disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[15px]">
+                  chevron_right
+                </span>
+              </button>
+
+              {images.length > 0 && (
+                <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 bg-[#1c1c19]/80 text-white font-body text-[10px] tracking-[0.14em]">
+                  {safeImageIndex + 1} / {images.length}
+                </span>
+              )}
             </div>
           </div>
-        ) : !product ? (
-          <div className="bg-surface-container-lowest border border-outline-variant/60 py-20 px-6 text-center space-y-4">
-            <span className="material-symbols-outlined text-4xl text-outline/60">
-              checkroom
-            </span>
-            <h1 className="font-headline text-3xl text-on-surface">
-              Piece Not Found
-            </h1>
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              className="bg-on-surface hover:bg-primary text-surface px-6 py-3 font-body text-[11px] uppercase tracking-[0.2em] transition-colors cursor-pointer"
-            >
-              Back to Collection
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            {/* Left: Compact Lookbook Gallery */}
-            <div className="lg:col-span-5 space-y-3">
-              <div className="relative mx-auto max-w-sm lg:max-w-none aspect-[4/5] max-h-[460px] w-full overflow-hidden bg-surface-container-lowest border border-outline-variant/50">
-                {activeImage?.url ? (
-                  <img
-                    src={activeImage.url}
-                    alt={activeImage.alt || product.title}
-                    className="h-full w-full object-cover object-center"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-outline/50">
-                    <span className="material-symbols-outlined text-5xl">
-                      checkroom
-                    </span>
-                  </div>
-                )}
 
-                {images.length > 0 && (
-                  <span className="absolute bottom-4 right-4 bg-surface/90 backdrop-blur-sm border border-outline-variant/50 px-2.5 py-1 font-body text-[10px] tracking-[0.18em] text-on-surface">
-                    0{safeImageIdx + 1} / 0{images.length}
-                  </span>
-                )}
+          {/* Right: Compact Purchase Sheet */}
+          <div className="lg:col-span-6 bg-surface-container-lowest border border-outline-variant/60 p-5 sm:p-6 flex flex-col gap-4">
+            <div className="space-y-1.5 border-b border-outline-variant/40 pb-4">
+              <span className="inline-block bg-surface-container-low border border-outline-variant/50 px-2 py-0.5 font-body text-[9px] font-medium uppercase tracking-[0.2em] text-primary">
+                {product.category || "Atelier Piece"}
+              </span>
+
+              <h1 className="font-headline text-2xl sm:text-[26px] font-normal text-on-surface leading-tight">
+                {product.title}
+              </h1>
+
+              <div className="flex items-baseline gap-2.5 pt-0.5">
+                <span className="font-headline text-xl text-on-surface">
+                  {price}
+                </span>
+                <span className="font-body text-[10px] text-on-surface-variant">
+                  Inclusive of all taxes
+                </span>
+              </div>
+            </div>
+
+            <p className="font-body text-xs sm:text-[13px] text-on-surface-variant leading-relaxed">
+              {product.description ||
+                "Tailored in small atelier batches with considered proportions and breathable natural fabrics."}
+            </p>
+
+            {/* Color Swatches */}
+            <div className="space-y-2">
+              <div className="flex justify-between items-center">
+                <span className="font-body text-[10px] font-medium uppercase tracking-[0.2em] text-on-surface-variant">
+                  Color
+                </span>
+                <span className="font-body text-xs text-on-surface">
+                  {selectedColor}
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                {colors.map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    aria-label={color}
+                    onClick={() => setSelectedColor(color)}
+                    className={`w-6 h-6 rounded-full transition-all cursor-pointer ${
+                      COLOR_SWATCHES[color] || "bg-surface-container-high"
+                    } ${
+                      selectedColor === color
+                        ? "ring-2 ring-offset-2 ring-offset-surface-container-lowest ring-primary"
+                        : "ring-1 ring-outline-variant hover:ring-outline"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Size Selector */}
+            <div className="space-y-2">
+              <div className="flex justify-between items-center">
+                <span className="font-body text-[10px] font-medium uppercase tracking-[0.2em] text-on-surface-variant">
+                  Size — <span className="text-on-surface">{selectedSize}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowSizeGuide((prev) => !prev)}
+                  className="font-body text-xs text-primary underline underline-offset-4 hover:text-primary-container transition-colors cursor-pointer"
+                >
+                  {showSizeGuide ? "Hide Size Guide" : "Size Guide"}
+                </button>
+              </div>
+              <div className="grid grid-cols-5 gap-2">
+                {sizes.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => setSelectedSize(size)}
+                    className={`h-10 w-full border font-body text-xs font-medium transition-colors flex items-center justify-center cursor-pointer ${
+                      selectedSize === size
+                        ? "border-on-surface bg-on-surface text-surface"
+                        : "border-outline-variant bg-surface-container-lowest text-on-surface hover:border-on-surface"
+                    }`}
+                  >
+                    {size}
+                  </button>
+                ))}
               </div>
 
-              {images.length > 1 && (
-                <div className="grid grid-cols-5 gap-3">
-                  {images.map((img, idx) => (
-                    <button
-                      key={img._id || img.url || idx}
-                      type="button"
-                      onClick={() => setActiveImageIdx(idx)}
-                      className={`aspect-[3/4] overflow-hidden border transition-all cursor-pointer ${
-                        idx === safeImageIdx
-                          ? "border-primary ring-1 ring-primary"
-                          : "border-outline-variant/60 opacity-70 hover:opacity-100"
-                      }`}
-                    >
-                      <img
-                        src={img.url}
-                        alt={img.alt || `${product.title} view ${idx + 1}`}
-                        className="h-full w-full object-cover"
-                      />
-                    </button>
-                  ))}
+              {showSizeGuide && (
+                <div className="border border-outline-variant/60 bg-surface-container-low p-3 text-xs mt-2">
+                  <div className="grid grid-cols-4 font-body text-[10px] uppercase tracking-[0.16em] text-on-surface-variant pb-1.5 border-b border-outline-variant/50">
+                    <span>Size</span>
+                    <span>Chest</span>
+                    <span>Length</span>
+                    <span>Shoulder</span>
+                  </div>
+                  <div className="divide-y divide-outline-variant/30">
+                    {SIZE_GUIDE.map((row) => (
+                      <div
+                        key={row.size}
+                        className="grid grid-cols-4 py-1.5 font-body text-xs text-on-surface"
+                      >
+                        <span className="font-medium">{row.size}</span>
+                        <span>{row.chest}</span>
+                        <span>{row.length}</span>
+                        <span>{row.shoulder}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
 
-            {/* Right: Dedicated Atelier Purchase Sheet */}
-            <div className="lg:col-span-7 lg:sticky lg:top-20 bg-surface-container-lowest border border-outline-variant/60 p-6 sm:p-8 space-y-6">
-              {/* Header & Wishlist */}
-              <div className="space-y-2 pb-5 border-b border-outline-variant/40">
-                <div className="flex items-center justify-between">
-                  <span className="font-body text-[10px] font-medium uppercase tracking-[0.22em] text-primary">
-                    Atelier Garment Sheet
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => toggleWishlist(product._id)}
-                    aria-label={isWishlisted ? "Saved" : "Save piece"}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full border transition-colors cursor-pointer ${
-                      isWishlisted
-                        ? "bg-primary text-on-primary border-primary"
-                        : "border-outline-variant/70 text-on-surface-variant hover:border-primary hover:text-primary"
-                    }`}
-                  >
-                    <span
-                      className="material-symbols-outlined text-[16px]"
-                      style={
-                        isWishlisted
-                          ? {
-                              fontVariationSettings:
-                                "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24",
-                            }
-                          : undefined
-                      }
-                    >
-                      favorite
-                    </span>
-                  </button>
-                </div>
-
-                <h1 className="font-headline text-3xl font-normal text-on-surface leading-tight">
-                  {product.title}
-                </h1>
-
-                <div className="flex items-baseline justify-between pt-1">
-                  <span className="font-headline text-2xl text-on-surface">
-                    {formatProductPrice(product.price)}
-                  </span>
-                  <span className="font-body text-[11px] text-on-surface-variant">
-                    Incl. of all taxes
-                  </span>
-                </div>
-              </div>
-
-              {/* Description */}
-              <p className="font-body text-sm leading-relaxed text-on-surface-variant">
-                {product.description ||
-                  "Tailored in limited quantities for effortless structure and breathability."}
-              </p>
-
-              {/* Size Pills & Quantity */}
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-body uppercase tracking-[0.2em] text-on-surface-variant">
-                      Select Size
-                    </span>
-                    <span className="font-body font-medium text-on-surface">
-                      {selectedSize}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-5 gap-2">
-                    {SIZES.map((size) => (
-                      <button
-                        key={size}
-                        type="button"
-                        onClick={() => setSelectedSize(size)}
-                        className={`py-2.5 rounded-full border font-body text-xs font-medium transition-colors cursor-pointer ${
-                          selectedSize === size
-                            ? "bg-on-surface text-surface border-on-surface"
-                            : "bg-transparent text-on-surface border-outline-variant hover:border-on-surface"
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between pt-1">
-                  <span className="font-body text-[11px] uppercase tracking-[0.2em] text-on-surface-variant">
-                    Quantity
-                  </span>
-                  <div className="inline-flex items-center rounded-full border border-outline-variant px-1">
-                    <button
-                      type="button"
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      aria-label="Decrease quantity"
-                      className="h-8 w-8 font-body text-sm text-on-surface hover:text-primary cursor-pointer"
-                    >
-                      -
-                    </button>
-                    <span className="w-8 text-center font-body text-xs font-medium text-on-surface">
-                      {quantity}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setQuantity((q) => q + 1)}
-                      aria-label="Increase quantity"
-                      className="h-8 w-8 font-body text-sm text-on-surface hover:text-primary cursor-pointer"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Add to Bag & Buy Now Buttons */}
-              <div className="space-y-2.5 pt-2">
+            {/* Quantity */}
+            <div className="flex items-center justify-between border-y border-outline-variant/40 py-3">
+              <span className="font-body text-[10px] font-medium uppercase tracking-[0.2em] text-on-surface-variant">
+                Quantity
+              </span>
+              <div className="inline-flex items-center border border-outline-variant bg-surface-container-lowest h-9">
                 <button
                   type="button"
-                  onClick={handleBuyNow}
-                  className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary-container text-on-primary py-3.5 px-5 font-body text-[11px] font-medium uppercase tracking-[0.2em] transition-colors cursor-pointer"
+                  aria-label="Decrease quantity"
+                  onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
+                  className="px-3 h-full text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[17px]">
-                    bolt
-                  </span>
-                  <span>
-                    Buy Now ·{" "}
-                    {formatProductPrice({
-                      amount: unitAmount * quantity,
-                      currency,
-                    })}
+                  <span className="material-symbols-outlined text-[15px]">
+                    remove
                   </span>
                 </button>
-
+                <span className="px-3 font-body text-xs font-medium text-on-surface min-w-[2.25rem] text-center">
+                  {quantity}
+                </span>
                 <button
                   type="button"
-                  onClick={handleAddToBag}
-                  className="w-full flex items-center justify-center gap-2 border border-on-surface bg-transparent hover:bg-on-surface hover:text-surface text-on-surface py-3.5 px-5 font-body text-[11px] font-medium uppercase tracking-[0.2em] transition-colors cursor-pointer"
+                  aria-label="Increase quantity"
+                  onClick={() => setQuantity((prev) => prev + 1)}
+                  className="px-3 h-full text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[17px]">
-                    shopping_bag
+                  <span className="material-symbols-outlined text-[15px]">
+                    add
                   </span>
-                  <span>Add to Bag</span>
                 </button>
-
-                {bagAddedToast && (
-                  <div className="flex items-center justify-between bg-primary-fixed/45 border border-primary/40 px-3.5 py-2.5 text-xs text-on-surface">
-                    <span>
-                      Added {quantity} × ({selectedSize}) to bag.
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setBagOpen(true)}
-                      className="font-body text-[10px] font-medium uppercase tracking-[0.16em] text-primary hover:underline cursor-pointer"
-                    >
-                      View Bag
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Compact Tabbed Garment Notes */}
-              <div className="pt-4 border-t border-outline-variant/40 space-y-3">
-                <div className="flex gap-4 border-b border-outline-variant/40">
-                  {DETAIL_TABS.map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`pb-2 font-body text-[10px] font-medium uppercase tracking-[0.16em] border-b-2 transition-colors cursor-pointer ${
-                        activeTab === tab.id
-                          ? "border-primary text-on-surface"
-                          : "border-transparent text-on-surface-variant hover:text-on-surface"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-                <p className="font-body text-xs leading-relaxed text-on-surface-variant">
-                  {DETAIL_TABS.find((t) => t.id === activeTab)?.content}
-                </p>
               </div>
             </div>
+
+            {/* Primary CTAs: Buy Now & Add to Bag */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleBuyNow}
+                className="w-full py-3.5 px-4 bg-primary hover:bg-primary-container text-on-primary font-body text-[11px] font-medium uppercase tracking-[0.18em] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]">
+                  bolt
+                </span>
+                <span>Buy Now</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleAddToBag}
+                className="w-full py-3.5 px-4 border border-on-surface bg-transparent hover:bg-on-surface hover:text-surface text-on-surface font-body text-[11px] font-medium uppercase tracking-[0.18em] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]">
+                  shopping_bag
+                </span>
+                <span>{addedToBag ? "Added to Bag" : "Add to Bag"}</span>
+              </button>
+            </div>
+
+            {addedToBag && (
+              <div className="flex items-center justify-between bg-primary-fixed/40 border border-primary/40 px-3.5 py-2.5 text-xs text-on-surface">
+                <span>
+                  Added {quantity} × {product.title} ({selectedSize})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setBagOpen(true)}
+                  className="font-body text-[10px] font-medium uppercase tracking-[0.16em] text-primary hover:underline cursor-pointer"
+                >
+                  View Bag
+                </button>
+              </div>
+            )}
+
+            {/* Accordion Details */}
+            <div className="border-t border-outline-variant/50 divide-y divide-outline-variant/40">
+              <details className="py-3 group" open>
+                <summary className="flex justify-between items-center cursor-pointer list-none font-body text-[11px] font-medium uppercase tracking-[0.16em] text-on-surface">
+                  <span>Composition &amp; Care</span>
+                  <span className="material-symbols-outlined text-[16px] text-on-surface-variant group-open:rotate-180 transition-transform">
+                    expand_more
+                  </span>
+                </summary>
+                <p className="mt-2 font-body text-xs text-on-surface-variant leading-relaxed">
+                  Crafted from breathable natural fibers with reinforced seams.
+                  Gentle cold wash or dry clean recommended; steam lightly on
+                  reverse.
+                </p>
+              </details>
+              <details className="py-3 group">
+                <summary className="flex justify-between items-center cursor-pointer list-none font-body text-[11px] font-medium uppercase tracking-[0.16em] text-on-surface">
+                  <span>Shipping &amp; Atelier Returns</span>
+                  <span className="material-symbols-outlined text-[16px] text-on-surface-variant group-open:rotate-180 transition-transform">
+                    expand_more
+                  </span>
+                </summary>
+                <p className="mt-2 font-body text-xs text-on-surface-variant leading-relaxed">
+                  Complimentary express dispatch within 24 hours. Unworn items
+                  with atelier tags qualify for 14-day easy returns.
+                </p>
+              </details>
+            </div>
           </div>
-        )}
+        </section>
       </main>
 
+      {/* Footer */}
+      <footer className="w-full bg-surface-container-lowest border-t border-outline-variant/50 mt-auto">
+        <div className="mx-auto flex max-w-7xl flex-col sm:flex-row justify-between items-center px-4 sm:px-8 py-6 gap-4">
+          <div className="flex items-baseline gap-2">
+            <span className="font-body text-sm font-bold tracking-[0.14em] uppercase text-on-surface">
+              SNITCH
+            </span>
+            <span className="font-headline italic text-sm text-on-surface-variant">
+              // Atelier
+            </span>
+          </div>
+          <p className="font-body text-[11px] text-on-surface-variant">
+            © {new Date().getFullYear()} SNITCH Atelier. All rights reserved.
+          </p>
+        </div>
+      </footer>
+
       {/* Buy Now Express Checkout Modal */}
-      {buyNowOpen && product && (
+      {buyNowOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c1614]/65 backdrop-blur-sm p-4"
           onClick={() => setBuyNowOpen(false)}
@@ -506,7 +645,7 @@ const ProductDetails = () => {
                   <span className="font-medium">
                     {quantity} × {product.title}
                   </span>{" "}
-                  (Size {selectedSize}).
+                  (Size {selectedSize}, {selectedColor}).
                 </p>
                 <button
                   type="button"
@@ -533,7 +672,7 @@ const ProductDetails = () => {
                       {product.title}
                     </p>
                     <p className="font-body text-xs text-on-surface-variant">
-                      Size {selectedSize} · Qty {quantity}
+                      {selectedColor} · Size {selectedSize} · Qty {quantity}
                     </p>
                     <p className="font-body text-sm font-medium text-on-surface">
                       {formatProductPrice({
@@ -557,6 +696,7 @@ const ProductDetails = () => {
         </div>
       )}
 
+      {/* Shopping Bag Drawer */}
       <BagDrawer
         isOpen={bagOpen}
         items={bagItems}

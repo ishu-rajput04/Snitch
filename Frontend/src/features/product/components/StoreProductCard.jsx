@@ -90,7 +90,7 @@ const StoreProductCard = ({
           <button
             type="button"
             onClick={(e) => {
-              e.stopPropagation();
+              e.stopPropagation(); 
               handleOpenDetails();
             }}
             className="w-full flex items-center justify-between bg-surface/95 hover:bg-on-surface hover:text-surface text-on-surface backdrop-blur-md px-3.5 py-2.5 border border-outline-variant/60 font-body text-[10px] font-medium uppercase tracking-[0.2em] transition-colors cursor-pointer"

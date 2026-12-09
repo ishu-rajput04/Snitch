@@ -57,3 +57,16 @@ export const getAllPdts = async (req, res) => {
         products: products
     })
 }
+
+export const getProductDetail = async (req, res) => {
+
+    const { productId } = req.params
+
+    const prodcutDetails = await pdtModel.findById(productId)
+
+    return res.status(200).json({
+        message: "product details fetched successfully.",
+        success: true,
+        product: prodcutDetails
+    })
+}

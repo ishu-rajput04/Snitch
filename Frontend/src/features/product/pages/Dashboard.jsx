@@ -10,7 +10,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const { handleGetSellerProduct } = useProduct();
   const products = useSelector((state) => state.product.sellerProducts);
-
+  const user = useSelector(state => state.auth.user)
   useEffect(() => {
     const loadProducts = async () => {
       try {
@@ -128,11 +128,11 @@ const Dashboard = () => {
                     person
                   </span>
                   <div>
-                    <p className="font-body text-sm font-medium text-on-surface">
-                      Seller Account
+                    <p className="font-body capitalize text-sm font-medium text-on-surface">
+                     {user.name}
                     </p>
                     <p className="font-body text-xs text-on-surface-variant/75">
-                      seller@snitch.com
+                      {user.email}
                     </p>
                   </div>
                 </div>

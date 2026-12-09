@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useProduct } from '../hooks/useProduct.js';
+import { useNavigate } from 'react-router'; 
 
 const MAX_IMAGES = 5;
 const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD'];
 
 const CreateProduct = () => {
   const { handleCreateProduct } = useProduct();
+  const navigate = useNavigate()
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -166,6 +168,7 @@ const CreateProduct = () => {
     } finally {
       setIsSubmitting(false);
     }
+   
   };
 
   const primarySlot = imageSlots[0];
@@ -184,7 +187,7 @@ const CreateProduct = () => {
           </Link>
 
           <Link
-            to="/"
+            to="/seller/dashboard"
             className="font-body text-[11px] font-medium uppercase tracking-[0.16em] text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1.5"
           >
             <span className="material-symbols-outlined text-[15px]">
