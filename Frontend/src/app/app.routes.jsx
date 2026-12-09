@@ -4,11 +4,17 @@ import Register from "../features/auth/pages/Register";
 import CreateProduct from "../features/product/pages/CreateProduct";
 import Dashboard from "../features/product/pages/Dashboard";
 import Protected from "../features/auth/components/Protected";
+import Home from "../features/product/pages/Home";
+import ProductDetails from "../features/product/pages/ProductDetails";
 
 export const routes = createBrowserRouter([
   {
     path: "/",
-    element: <h1>Snitch home</h1>,
+    element: <Home />,
+  },
+  {
+    path: "/products/:id",
+    element: <ProductDetails />,
   },
   {
     path: "/register",

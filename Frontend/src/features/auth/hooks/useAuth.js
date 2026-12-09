@@ -1,4 +1,4 @@
-import { loading, setLoading, setUser } from '../state/auth.slice';
+import { setLoading, setUser } from '../state/auth.slice';
 import { getMe, login, register } from '../service/auth.api';
 import { useDispatch } from 'react-redux';
 
@@ -41,5 +41,10 @@ export const useAuth = () => {
       dispatch(setLoading(false))
     }
   }
-  return { handleRegister, handleLogin, handleGetMe};
+
+  function handleLogout() {
+    dispatch(setUser(null));
+  }
+
+  return { handleRegister, handleLogin, handleGetMe, handleLogout };
 };
