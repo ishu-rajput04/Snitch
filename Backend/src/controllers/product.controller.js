@@ -42,8 +42,18 @@ export const getSellerProduct = async (req, res) => {
         seller: seller._id
     })
     res.status(200).json({
-        message:"All products fetched successfully.",
-        success:true,
+        message: "All products fetched successfully.",
+        success: true,
         products: allPdt
+    })
+}
+
+export const getAllPdts = async (req, res) => {
+    const products = await pdtModel.find()
+
+    return res.status(200).json({
+        message: "products fetched successfully.",
+        success: true,
+        products: products
     })
 }
