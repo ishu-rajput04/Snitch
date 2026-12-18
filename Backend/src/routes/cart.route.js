@@ -12,7 +12,7 @@ const router = express.Router()
 @access  private
 */
 
-router.post("/add/:productId/:variantId", authenticateUser,validationAddToCart, addPdtToCartController)
+router.post("/add/:productId/:variantId", authenticateUser, validationAddToCart, addPdtToCartController)
 
 
 export default router

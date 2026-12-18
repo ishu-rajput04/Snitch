@@ -1,11 +1,13 @@
 import cartModel from "../models/cart.model.js";
+import pdtModel from "../models/product.model.js";
 
 export const addPdtToCartController = async (req, res) => {
 
     const { productId, variantId } = req.params
+    console.log(productId, variantId)
     const { quantity } = req.body
 
-    const product = await cartModel.findOne({
+    const product = await pdtModel.findOne({
         _id: productId,
         "variants._id": variantId
     })
@@ -25,7 +27,7 @@ export const addPdtToCartController = async (req, res) => {
 
         const quantityInCart = await cart.items.find(item => item.product.toString() === productId && item.variant?.toString() === variantId)
 
-        if (quantityInCart + quantity > stock) {
+        if (quantityInCart + quantity > product.variants.stock) {
             return res.status(400).json({
                 message: `only ${stock} items is left in stock and you already have ${quantityInCart} in your cart.`,
                 success: false,
@@ -45,9 +47,9 @@ export const addPdtToCartController = async (req, res) => {
 
     }
 
-    if (quantity > stock) {
+    if (quantity > product.variants.stock) {
         return res.status(400).json({
-            message: `only ${stock} items is left in stock. `,
+            message: `only ${product.variants.stock} items is left in stock. `,
             success: false
         })
     }

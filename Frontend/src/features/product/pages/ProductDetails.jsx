@@ -28,6 +28,26 @@ const SIZE_GUIDE = [
   { size: "XL", chest: '44"', length: '30.5"', shoulder: '19.8"' },
 ];
 
+const getAttributeEntries = (attributes = {}) =>
+  Object.entries(
+    attributes instanceof Map ? Object.fromEntries(attributes) : attributes || {}
+  );
+
+const getVariantSize = (variant) => {
+  const entry = getAttributeEntries(variant?.attributes).find(
+    ([key]) => key.trim().toLowerCase() === "size"
+  );
+  return entry ? entry[1].trim() : null;
+};
+
+const formatVariantLabel = (variant, index) => {
+  const entries = getAttributeEntries(variant?.attributes);
+  if (entries.length === 0) {
+    return `Variant ${String(index + 1).padStart(2, "0")}`;
+  }
+  return entries.map(([key, value]) => `${key}: ${value}`).join(" · ");
+};
+
 const ProductDetails = () => {
   const { id } = useParams();
   const location = useLocation();
@@ -37,6 +57,7 @@ const ProductDetails = () => {
 
   const [product, setProduct] = useState(() => location.state?.product || null);
   const [loading, setLoading] = useState(() => !location.state?.product);
+  const [selectedVariantIndex, setSelectedVariantIndex] = useState(null);
   const [selectedColor, setSelectedColor] = useState("Charcoal");
   const [selectedSize, setSelectedSize] = useState("M");
   const [quantity, setQuantity] = useState(1);
@@ -62,6 +83,9 @@ const ProductDetails = () => {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
+    setSelectedVariantIndex(null);
+    setActiveImageIndex(0);
+    setQuantity(1);
   }, [id]);
 
   useEffect(() => {
@@ -89,6 +113,25 @@ const ProductDetails = () => {
     };
   }, [id, handleGetPdtDetail, location.state]);
 
+  useEffect(() => {
+    if (!product) return;
+    const list = Array.isArray(product.variants) ? product.variants : [];
+    const sized = list.filter((v) => Boolean(getVariantSize(v)));
+    if (sized.length === 0) return;
+
+    const currentAvailable = sized.some(
+      (v) =>
+        getVariantSize(v).toLowerCase() === selectedSize.toLowerCase() &&
+        (Number(v.stock) || 0) > 0
+    );
+    if (!currentAvailable) {
+      const firstInStock = sized.find((v) => (Number(v.stock) || 0) > 0);
+      if (firstInStock) {
+        setSelectedSize(getVariantSize(firstInStock));
+      }
+    }
+  }, [product, selectedSize]);
+
   const isWishlisted = product ? wishlistIds.includes(product._id) : false;
 
   const toggleWishlist = () => {
@@ -100,22 +143,88 @@ const ProductDetails = () => {
     );
   };
 
+  const variants = Array.isArray(product?.variants) ? product.variants : [];
+  const hasVariants = variants.length > 0;
+  const hasSizedVariants = variants.some((v) => Boolean(getVariantSize(v)));
+  const selectedVariant =
+    hasVariants && selectedVariantIndex !== null
+      ? variants[selectedVariantIndex] || null
+      : null;
+
+  const mainImages = getProductImages(product);
+  const images =
+    selectedVariant?.images?.length > 0 ? selectedVariant.images : mainImages;
+  const safeImageIndex =
+    images.length > 0 ? activeImageIndex % images.length : 0;
+  const activeImage = images[safeImageIndex];
+
+  const activePriceObj =
+    selectedVariant?.price?.amount !== undefined &&
+    selectedVariant?.price?.amount !== ""
+      ? selectedVariant.price
+      : product.price;
+  const price = formatProductPrice(activePriceObj);
+  const unitAmount = Number(activePriceObj?.amount || 0);
+  const currency = activePriceObj?.currency || "INR";
+
+  const selectedStock = selectedVariant ? Number(selectedVariant.stock) || 0 : null;
+  const isOutOfStock = selectedVariant !== null && selectedStock <= 0;
+  const variantOptionText = selectedVariant
+    ? formatVariantLabel(selectedVariant, selectedVariantIndex)
+    : "Standard";
+  const selectionLabel = hasVariants
+    ? `${variantOptionText} · Size ${selectedSize}`
+    : `${selectedColor} · Size ${selectedSize}`;
+
+  const bagProduct = selectedVariant
+    ? { ...product, price: activePriceObj, images }
+    : product;
+  const bagOptionLabel = hasVariants
+    ? `${variantOptionText} · ${selectedSize}`
+    : selectedSize;
+
+  const handleSelectVariant = (index) => {
+    setSelectedVariantIndex(index);
+    setActiveImageIndex(0);
+    setQuantity(1);
+    if (index !== null && variants[index]) {
+      const vSize = getVariantSize(variants[index]);
+      if (vSize) setSelectedSize(vSize);
+    }
+  };
+
+  const handleSelectSize = (size) => {
+    setSelectedSize(size);
+    if (hasSizedVariants) {
+      const matchingIndex = variants.findIndex(
+        (v) =>
+          (getVariantSize(v) || "").toLowerCase() === size.toLowerCase() &&
+          (Number(v.stock) || 0) > 0
+      );
+      if (matchingIndex !== -1) {
+        setSelectedVariantIndex(matchingIndex);
+        setActiveImageIndex(0);
+        setQuantity(1);
+      }
+    }
+  };
+
   const handleAddToBag = () => {
-    if (!product) return;
-    setBagItems((prev) => addItemToBag(prev, product, selectedSize, quantity));
+    if (!product || isOutOfStock) return;
+    setBagItems((prev) => addItemToBag(prev, bagProduct, bagOptionLabel, quantity));
     setAddedToBag(true);
     setTimeout(() => setAddedToBag(false), 2000);
   };
 
   const handleBuyNow = () => {
-    if (!product) return;
+    if (!product || isOutOfStock) return;
     setOrderConfirmed(false);
     setBuyNowOpen(true);
   };
 
   const handleConfirmExpressOrder = () => {
-    if (!product) return;
-    setBagItems((prev) => addItemToBag(prev, product, selectedSize, quantity));
+    if (!product || isOutOfStock) return;
+    setBagItems((prev) => addItemToBag(prev, bagProduct, bagOptionLabel, quantity));
     setOrderConfirmed(true);
   };
 
@@ -182,15 +291,23 @@ const ProductDetails = () => {
     );
   }
 
-  const images = getProductImages(product);
-  const safeImageIndex =
-    images.length > 0 ? activeImageIndex % images.length : 0;
-  const activeImage = images[safeImageIndex];
-  const price = formatProductPrice(product.price);
-  const unitAmount = Number(product.price?.amount || 0);
-  const currency = product.price?.currency || "INR";
   const colors = product.colors || ["Charcoal", "Espresso", "Camel"];
-  const sizes = product.sizes || ["XS", "S", "M", "L", "XL"];
+  const baseSizes = product.sizes || ["XS", "S", "M", "L", "XL"];
+  const extraVariantSizes = variants
+    .map((v) => getVariantSize(v))
+    .filter(
+      (s) => s && !baseSizes.some((b) => b.toLowerCase() === s.toLowerCase())
+    );
+  const sizes = [...baseSizes, ...Array.from(new Set(extraVariantSizes))];
+
+  const isSizeAvailable = (size) => {
+    if (!hasSizedVariants) return true;
+    return variants.some(
+      (v) =>
+        (getVariantSize(v) || "").toLowerCase() === size.toLowerCase() &&
+        (Number(v.stock) || 0) > 0
+    );
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body antialiased selection:bg-primary-fixed selection:text-on-surface">
@@ -307,6 +424,7 @@ const ProductDetails = () => {
                   <img
                     src={img.url}
                     alt={img.alt || `Thumbnail ${i + 1}`}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover object-center"
                   />
                 </button>
@@ -319,6 +437,7 @@ const ProductDetails = () => {
                 <img
                   src={activeImage.url}
                   alt={activeImage.alt || product.title}
+                  referrerPolicy="no-referrer"
                   className="w-full h-full object-cover object-center"
                 />
               ) : (
@@ -397,34 +516,152 @@ const ProductDetails = () => {
                 "Tailored in small atelier batches with considered proportions and breathable natural fabrics."}
             </p>
 
-            {/* Color Swatches */}
-            <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <span className="font-body text-[10px] font-medium uppercase tracking-[0.2em] text-on-surface-variant">
-                  Color
-                </span>
-                <span className="font-body text-xs text-on-surface">
-                  {selectedColor}
-                </span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                {colors.map((color) => (
+            {hasVariants ? (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-body text-[10px] font-medium uppercase tracking-[0.2em] text-on-surface-variant">
+                    Options — <span className="text-on-surface">{variantOptionText}</span>
+                  </span>
+                  {selectedVariant && (
+                    <span
+                      className={`font-body text-[11px] font-medium ${
+                        isOutOfStock
+                          ? "text-error"
+                          : selectedStock <= 5
+                            ? "text-primary"
+                            : "text-on-surface-variant"
+                      }`}
+                    >
+                      {isOutOfStock
+                        ? "Out of stock"
+                        : `${selectedStock} in stock`}
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {/* Main Product Tile */}
                   <button
-                    key={color}
                     type="button"
-                    aria-label={color}
-                    onClick={() => setSelectedColor(color)}
-                    className={`w-6 h-6 rounded-full transition-all cursor-pointer ${
-                      COLOR_SWATCHES[color] || "bg-surface-container-high"
-                    } ${
-                      selectedColor === color
-                        ? "ring-2 ring-offset-2 ring-offset-surface-container-lowest ring-primary"
-                        : "ring-1 ring-outline-variant hover:ring-outline"
+                    onClick={() => handleSelectVariant(null)}
+                    className={`flex items-center gap-2.5 border p-2 text-left transition-colors cursor-pointer ${
+                      selectedVariantIndex === null
+                        ? "border-on-surface bg-surface-container-low"
+                        : "border-outline-variant/70 bg-surface-container-lowest hover:border-on-surface"
                     }`}
-                  />
-                ))}
+                  >
+                    <div className="h-12 w-10 shrink-0 overflow-hidden bg-surface-container-low border border-outline-variant/50">
+                      {mainImages[0]?.url ? (
+                        <img
+                          src={mainImages[0].url}
+                          alt={product.title}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-outline/50">
+                          <span className="material-symbols-outlined text-[16px]">
+                            image
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-body text-xs font-medium text-on-surface">
+                        Standard
+                      </p>
+                      <p className="font-body text-[11px] text-on-surface-variant">
+                        {formatProductPrice(product.price)}
+                      </p>
+                    </div>
+                  </button>
+
+                  {/* Variant Tiles */}
+                  {variants.map((variant, index) => {
+                    const attrEntries = getAttributeEntries(variant.attributes);
+                    const thumbUrl = variant.images?.[0]?.url || mainImages[0]?.url;
+                    const variantPrice =
+                      variant.price?.amount !== undefined &&
+                      variant.price?.amount !== ""
+                        ? variant.price
+                        : product.price;
+                    const variantStock = Number(variant.stock) || 0;
+                    const isSelected = selectedVariantIndex === index;
+
+                    return (
+                      <button
+                        key={variant._id || `variant-${index}`}
+                        type="button"
+                        onClick={() => handleSelectVariant(index)}
+                        className={`flex items-center gap-2.5 border p-2 text-left transition-colors cursor-pointer ${
+                          isSelected
+                            ? "border-on-surface bg-surface-container-low"
+                            : "border-outline-variant/70 bg-surface-container-lowest hover:border-on-surface"
+                        } ${variantStock === 0 ? "opacity-60" : ""}`}
+                      >
+                        <div className="h-12 w-10 shrink-0 overflow-hidden bg-surface-container-low border border-outline-variant/50">
+                          {thumbUrl ? (
+                            <img
+                              src={thumbUrl}
+                              alt={formatVariantLabel(variant, index)}
+                              referrerPolicy="no-referrer"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-outline/50">
+                              <span className="material-symbols-outlined text-[16px]">
+                                image
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-body text-xs font-medium text-on-surface">
+                            {attrEntries.length > 0
+                              ? attrEntries.map(([, val]) => val).join(" / ")
+                              : `Option ${index + 1}`}
+                          </p>
+                          <p className="font-body text-[11px] text-on-surface-variant">
+                            {variantStock === 0
+                              ? "Out of stock"
+                              : formatProductPrice(variantPrice)}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            ) : (
+              /* Color Swatches */
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="font-body text-[10px] font-medium uppercase tracking-[0.2em] text-on-surface-variant">
+                    Color
+                  </span>
+                  <span className="font-body text-xs text-on-surface">
+                    {selectedColor}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  {colors.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      aria-label={color}
+                      onClick={() => setSelectedColor(color)}
+                      className={`w-6 h-6 rounded-full transition-all cursor-pointer ${
+                        COLOR_SWATCHES[color] || "bg-surface-container-high"
+                      } ${
+                        selectedColor === color
+                          ? "ring-2 ring-offset-2 ring-offset-surface-container-lowest ring-primary"
+                          : "ring-1 ring-outline-variant hover:ring-outline"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Size Selector */}
             <div className="space-y-2">
@@ -441,20 +678,29 @@ const ProductDetails = () => {
                 </button>
               </div>
               <div className="grid grid-cols-5 gap-2">
-                {sizes.map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    onClick={() => setSelectedSize(size)}
-                    className={`h-10 w-full border font-body text-xs font-medium transition-colors flex items-center justify-center cursor-pointer ${
-                      selectedSize === size
-                        ? "border-on-surface bg-on-surface text-surface"
-                        : "border-outline-variant bg-surface-container-lowest text-on-surface hover:border-on-surface"
-                    }`}
-                  >
-                    {size}
-                  </button>
-                ))}
+                {sizes.map((size) => {
+                  const available = isSizeAvailable(size);
+                  const isSelected =
+                    selectedSize.toLowerCase() === size.toLowerCase() && available;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      disabled={!available}
+                      title={available ? `Size ${size}` : `Size ${size} — Out of stock`}
+                      onClick={() => available && handleSelectSize(size)}
+                      className={`h-10 w-full border font-body text-xs font-medium transition-all flex items-center justify-center ${
+                        !available
+                          ? "border-outline-variant/50 bg-surface-container-low text-on-surface-variant/50 opacity-45 blur-[0.6px] line-through cursor-not-allowed"
+                          : isSelected
+                            ? "border-on-surface bg-on-surface text-surface cursor-pointer"
+                            : "border-outline-variant bg-surface-container-lowest text-on-surface hover:border-on-surface cursor-pointer"
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
               </div>
 
               {showSizeGuide && (
@@ -504,8 +750,13 @@ const ProductDetails = () => {
                 <button
                   type="button"
                   aria-label="Increase quantity"
-                  onClick={() => setQuantity((prev) => prev + 1)}
-                  className="px-3 h-full text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center cursor-pointer"
+                  onClick={() =>
+                    setQuantity((prev) =>
+                      selectedStock !== null ? Math.min(selectedStock, prev + 1) : prev + 1
+                    )
+                  }
+                  disabled={isOutOfStock || (selectedStock !== null && quantity >= selectedStock)}
+                  className="px-3 h-full text-on-surface-variant hover:text-on-surface disabled:opacity-40 transition-colors flex items-center justify-center cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[15px]">
                     add
@@ -519,30 +770,34 @@ const ProductDetails = () => {
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="w-full py-3.5 px-4 bg-primary hover:bg-primary-container text-on-primary font-body text-[11px] font-medium uppercase tracking-[0.18em] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                disabled={isOutOfStock}
+                className="w-full py-3.5 px-4 bg-primary hover:bg-primary-container disabled:opacity-45 disabled:cursor-not-allowed text-on-primary font-body text-[11px] font-medium uppercase tracking-[0.18em] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[16px]">
                   bolt
                 </span>
-                <span>Buy Now</span>
+                <span>{isOutOfStock ? "Out of Stock" : "Buy Now"}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleAddToBag}
-                className="w-full py-3.5 px-4 border border-on-surface bg-transparent hover:bg-on-surface hover:text-surface text-on-surface font-body text-[11px] font-medium uppercase tracking-[0.18em] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                disabled={isOutOfStock}
+                className="w-full py-3.5 px-4 border border-on-surface bg-transparent hover:bg-on-surface hover:text-surface disabled:opacity-45 disabled:cursor-not-allowed text-on-surface font-body text-[11px] font-medium uppercase tracking-[0.18em] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[16px]">
                   shopping_bag
                 </span>
-                <span>{addedToBag ? "Added to Bag" : "Add to Bag"}</span>
+                <span>
+                  {isOutOfStock ? "Out of Stock" : addedToBag ? "Added to Bag" : "Add to Bag"}
+                </span>
               </button>
             </div>
 
             {addedToBag && (
               <div className="flex items-center justify-between bg-primary-fixed/40 border border-primary/40 px-3.5 py-2.5 text-xs text-on-surface">
                 <span>
-                  Added {quantity} × {product.title} ({selectedSize})
+                  Added {quantity} × {product.title} ({bagOptionLabel})
                 </span>
                 <button
                   type="button"
@@ -647,7 +902,7 @@ const ProductDetails = () => {
                   <span className="font-medium">
                     {quantity} × {product.title}
                   </span>{" "}
-                  (Size {selectedSize}, {selectedColor}).
+                  ({selectionLabel}).
                 </p>
                 <button
                   type="button"
@@ -674,7 +929,7 @@ const ProductDetails = () => {
                       {product.title}
                     </p>
                     <p className="font-body text-xs text-on-surface-variant">
-                      {selectedColor} · Size {selectedSize} · Qty {quantity}
+                      {selectionLabel} · Qty {quantity}
                     </p>
                     <p className="font-body text-sm font-medium text-on-surface">
                       {formatProductPrice({

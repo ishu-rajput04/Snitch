@@ -110,6 +110,7 @@ export const addPdtVariants = async (req, res) => {
     product.variants = variants
     await product.save()
 
+    console.log(product)
     return res.status(200).json({
         message: "Product variants updated successfully.",
         success: true,
