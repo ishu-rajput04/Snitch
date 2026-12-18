@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { authenticateSeller } from '../middlewares/auth.middleware.js'
-import { addProduct, getAllPdts, getProductDetail, getSellerProduct } from '../controllers/product.controller.js'
+import { addPdtVariants, addProduct, getAllPdts, getProductDetail, getSellerProduct } from '../controllers/product.controller.js'
 import { validationAddProduct } from '../validators/product.validator.js'
 import multer from "multer"
 
@@ -37,4 +37,11 @@ router.get("/", getAllPdts)
  */
 router.get("/:productId", getProductDetail)
 
-export default router
+/* @route POST /api/products/:productId/variants
+ * @desc update product variants
+ * @access Private (Seller only)
+*/
+
+router.post("/:productId/variants", authenticateSeller, addPdtVariants)
+
+export default router 

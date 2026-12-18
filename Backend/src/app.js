@@ -1,12 +1,15 @@
 import express from "express"
+
 import authRouter from "./routes/auth.route.js"
+import pdtRouter from "./routes/product.route.js"
+import cartRouter from "./routes/cart.route.js"
+
 import morgan from "morgan"
 import cookieParser from "cookie-parser"
 import CORS from 'cors'
 import passport from "passport"
 import { Strategy as GoogrlStrategy } from "passport-google-oauth20"
 import { CONFIG } from "./config/config.js"
-import pdtRouter from "./routes/product.route.js"
 
 const app = express()
 
@@ -45,5 +48,7 @@ app.use(CORS({
 app.use("/api/auth", authRouter)
 
 app.use("/api/products", pdtRouter)
+
+app.use("/api/cart", cartRouter)
 
 export default app

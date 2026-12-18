@@ -24,3 +24,9 @@ export async function getPdtDetail(productId) {
     const response = await productApiInstance.get(`/${productId}`)
     return response.data
 }
+
+export async function updateProduct(productId, productData) {
+    const response = await productApiInstance.post(`/${productId}/variants`, productData)
+    return response.data
+}
+

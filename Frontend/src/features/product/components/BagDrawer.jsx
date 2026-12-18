@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router";
 import { formatProductPrice } from "../../../utils/formatPrice";
+import { getProductImages } from "../../../utils/getProductImages";
 
 const BagDrawer = ({
   isOpen,
@@ -76,7 +77,7 @@ const BagDrawer = ({
             </div>
           ) : (
             items.map((item) => {
-              const imgUrl = item.product?.images?.[0]?.url;
+              const imgUrl = getProductImages(item.product)[0]?.url;
               return (
                 <div
                   key={`${item.product?._id}-${item.size}`}

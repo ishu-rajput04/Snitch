@@ -1,3 +1,5 @@
+import { getProductImages } from "../../../utils/getProductImages";
+
 const ProductCard = ({ product, onView, onEdit, onDelete }) => {
   const price = product.price?.amount
     ? new Intl.NumberFormat("en-IN", {
@@ -6,8 +8,9 @@ const ProductCard = ({ product, onView, onEdit, onDelete }) => {
       }).format(product.price.amount)
     : "–";
 
-  const thumbnail = product.images?.[0]?.url;
-  const thumbnailAlt = product.images?.[0]?.alt || product.title;
+  const thumbnailImage = getProductImages(product)[0];
+  const thumbnail = thumbnailImage?.url;
+  const thumbnailAlt = thumbnailImage?.alt || product.title;
 
   return (
     <div className="rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-primary/50 transition-all duration-200 group">

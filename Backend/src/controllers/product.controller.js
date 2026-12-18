@@ -70,3 +70,50 @@ export const getProductDetail = async (req, res) => {
         product: prodcutDetails
     })
 }
+
+
+export const addPdtVariants = async (req, res) => {
+    const { productId } = req.params
+    const { variants } = req.body
+
+    if (!Array.isArray(variants)) {
+        return res.status(400).json({
+            message: "Variants must be provided as an array.",
+            success: false
+        })
+    }
+
+    const hasInvalidImageUrl = variants.some((variant) =>
+        !Array.isArray(variant?.images) ||
+        variant.images.some((image) => typeof image?.url !== "string" || !image.url.trim())
+    )
+
+    if (hasInvalidImageUrl) {
+        return res.status(400).json({
+            message: "Each variant must include image URLs.",
+            success: false
+        })
+    }
+
+    const product = await pdtModel.findOne({
+        _id: productId,
+        seller: req.user._id
+    })
+
+    if (!product) {
+        return res.status(404).json({
+            message: "Product not found.",
+            success: false
+        })
+    }
+
+    product.variants = variants
+    await product.save()
+
+    return res.status(200).json({
+        message: "Product variants updated successfully.",
+        success: true,
+        product
+    })
+}
+

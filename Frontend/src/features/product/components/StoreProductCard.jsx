@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
 import { formatProductPrice } from "../../../utils/formatPrice";
+import { getProductImages } from "../../../utils/getProductImages";
 
 const BADGES = ["Limited Batch", "New Arrival", "Atelier Exclusive"];
 
@@ -11,8 +12,9 @@ const StoreProductCard = ({
   onAddToBag,
 }) => {
   const navigate = useNavigate();
-  const primaryImage = product.images?.[0];
-  const secondaryImage = product.images?.[1];
+  const images = getProductImages(product);
+  const primaryImage = images[0];
+  const secondaryImage = images[1];
   const formattedPrice = formatProductPrice(product.price);
   const badge = BADGES[index % BADGES.length];
 

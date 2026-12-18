@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import priceSchema from './price.schema.js'
 
 const pdtSchema = new mongoose.Schema({
     title: {
@@ -15,15 +16,8 @@ const pdtSchema = new mongoose.Schema({
         required: true
     },
     price: {
-        amount: {
-            type: Number,
-            required: true
-        },
-        currency: {
-            type: String,
-            enum: ["USD", "INR", "EUR", "GBP", "JPY", "CAD", "AUD"],
-            default: "INR"
-        }
+        type: priceSchema,
+        required: true
     },
     images: [
         {
@@ -34,6 +28,29 @@ const pdtSchema = new mongoose.Schema({
             alt: {
                 type: String,
                 required: true
+            }
+        }
+    ],
+    variants: [
+        {
+            images: [
+                {
+                    url: {
+                        type: String,
+                        required: true
+                    }
+                }
+            ],
+            stock: {
+                type: Number,
+                required: true
+            },
+            attributes: {
+                type: Map,
+                of: String
+            },
+            price: {
+                type: priceSchema
             }
         }
     ]

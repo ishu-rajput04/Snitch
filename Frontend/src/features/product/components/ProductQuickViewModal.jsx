@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { formatProductPrice } from "../../../utils/formatPrice";
+import { getProductImages } from "../../../utils/getProductImages";
 
 const SIZES = ["S", "M", "L", "XL"];
 
@@ -25,7 +26,7 @@ const ProductQuickViewModal = ({
 
   if (!product) return null;
 
-  const images = product.images || [];
+  const images = getProductImages(product);
   const activeImage = images[activeImageIdx] || images[0];
   const formattedPrice = formatProductPrice(product.price);
 

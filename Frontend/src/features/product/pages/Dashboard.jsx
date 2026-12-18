@@ -11,6 +11,7 @@ const Dashboard = () => {
   const { handleGetSellerProduct } = useProduct();
   const products = useSelector((state) => state.product.sellerProducts);
   const user = useSelector(state => state.auth.user)
+  
   useEffect(() => {
     const loadProducts = async () => {
       try {
@@ -40,10 +41,10 @@ const Dashboard = () => {
   //   navigate(`/seller/products/${id}`);
   // };
 
-  // const handleEditProduct = (id, e) => {
-  //   e.stopPropagation();
-  //   navigate(`/seller/products/${id}/edit`);
-  // };
+  const handleEditProduct = (id, e) => {
+    e.stopPropagation();
+    navigate(`/seller/product/${id}/variants`);
+  };
 
   // const handleDeleteProduct = (id, e) => {
   //   e.stopPropagation();
@@ -213,7 +214,7 @@ const Dashboard = () => {
                     key={product._id}
                     product={product}
                     // onView={() => handleViewProduct(product.id)}
-                    // onEdit={(e) => handleEditProduct(product.id, e)}
+                    onEdit={(e) => handleEditProduct(product._id, e)}
                     // onDelete={(e) => handleDeleteProduct(product.id, e)}
                   />
                 ))}

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useProduct } from "../hooks/useProduct";
 import { DUMMY_PRODUCTS } from "../../../utils/dummyProducts";
 import { formatProductPrice } from "../../../utils/formatPrice";
+import { getProductImages } from "../../../utils/getProductImages";
 import {
   addItemToBag,
   readBag,
@@ -31,6 +32,7 @@ const ProductDetails = () => {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
+  
   const { handleGetPdtDetail } = useProduct();
 
   const [product, setProduct] = useState(() => location.state?.product || null);
@@ -180,7 +182,7 @@ const ProductDetails = () => {
     );
   }
 
-  const images = product.images || [];
+  const images = getProductImages(product);
   const safeImageIndex =
     images.length > 0 ? activeImageIndex % images.length : 0;
   const activeImage = images[safeImageIndex];
